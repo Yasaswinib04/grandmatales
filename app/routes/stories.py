@@ -1,0 +1,116 @@
+from fastapi import APIRouter, Form, Request
+from fastapi.responses import HTMLResponse
+
+from ..auth import current_user
+from ..config import get_settings
+from ..db import create_session_row, get_user, today_spend_inr
+from ..main_deps import templates
+from ..util import choose_agent_id, get_logger, sanitize_child_name
+from ..vaani_client import OutOfCreditError, VaaniFailure, create_session
+
+router = APIRouter()
+log = get_logger()
+
+
+@router.post("/start-story", response_class=HTMLResponse)
+async def start_story(request: Request, language: str = Form(...), child_name: str = Form("")):
+    user = current_user(request)
+    if not user:
+        return HTMLResponse(
+            '<meta http-equiv="refresh" content="0; url=/">Please sign in.', status_code=401
+        )
+
+    s = get_settings()
+
+    if language not in ("te", "en"):
+        language = "en"
+
+    row = get_user(user["google_sub"])
+    sessions_used = row["sessions_used"] if row else 0
+    if sessions_used >= s.FREE_SESSIONS_PER_USER:
+        return templates.TemplateResponse(
+            "waitlist.html",
+            {"request": request, "user": user, "email": user["email"]},
+        )
+
+    # Kill-switch: reject if adding this session would exceed today's budget
+    projected = today_spend_inr() + s.est_cost_per_session_inr
+    if projected > s.MAX_DAILY_CREDIT_INR:
+        log.warning(
+            "kill-switch tripped: today_spend=%s projected=%s cap=%s user=%s",
+            today_spend_inr(),
+            projected,
+            s.MAX_DAILY_CREDIT_INR,
+            user["google_sub"],
+        )
+        return templates.TemplateResponse(
+            "out_of_credit.html", {"request": request, "user": user}
+        )
+
+    clean_name = sanitize_child_name(child_name, language)
+    agent_id = choose_agent_id(language)
+    if not agent_id:
+        log.error("missing agent_id for language=%s", language)
+        return templates.TemplateResponse(
+            "error.html",
+            {"request": request, "user": user, "message": "Nannamma is resting. Please try again shortly."},
+            status_code=500,
+        )
+
+    log.info(
+        "starting session user=%s lang=%s agent=%s name=%r",
+        user["google_sub"],
+        language,
+        agent_id,
+        clean_name,
+    )
+
+    try:
+        created = create_session(agent_id=agent_id, child_name=clean_name, language=language)
+    except OutOfCreditError:
+        return templates.TemplateResponse(
+            "out_of_credit.html", {"request": request, "user": user}
+        )
+    except VaaniFailure:
+        return templates.TemplateResponse(
+            "error.html",
+            {
+                "request": request,
+                "user": user,
+                "message": "Something interrupted Nannamma. Please try again.",
+            },
+            status_code=502,
+        )
+
+    session_id = create_session_row(
+        google_sub=user["google_sub"],
+        agent_id=agent_id,
+        child_name=clean_name,
+        language=language,
+        session_token=created.session_token,
+        est_cost_inr=s.est_cost_per_session_inr,
+    )
+
+    log.info(
+        "session created id=%s user=%s token=%s",
+        session_id,
+        user["google_sub"],
+        created.session_token,
+    )
+
+    # Recompute remaining after increment
+    user_row = get_user(user["google_sub"])
+    remaining = max(0, s.FREE_SESSIONS_PER_USER - (user_row["sessions_used"] if user_row else 0))
+
+    return templates.TemplateResponse(
+        "story_ready.html",
+        {
+            "request": request,
+            "user": user,
+            "session_url": created.session_url,
+            "session_id": session_id,
+            "child_name": clean_name,
+            "language": language,
+            "sessions_remaining": remaining,
+        },
+    )

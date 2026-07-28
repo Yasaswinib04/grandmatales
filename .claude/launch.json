@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "grannytales",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /Users/sundaridevulapalli/Documents/grandmatales && SESSION_SECRET=devsecretdevsecretdevsecretdevsecret ADMIN_PASSWORD=admin VAANI_API_KEY=stub AGENT_ID_TELUGU=stub AGENT_ID_ENGLISH=stub GOOGLE_CLIENT_ID=stub GOOGLE_CLIENT_SECRET=stub .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port $PORT"
+      ],
+      "port": 8765
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero">
+  <p class="eyebrow">Kathalu by Nannamma</p>
+  <h1 class="hero-title">Granny Tales</h1>
+  <p class="hero-lede">
+    Bedtime stories, told in a voice you'll want to keep.
+  </p>
+  <p class="hero-body">
+    Nannamma is a retired village schoolteacher — and my mother.<br>
+    She tells the old Akbar–Birbal tales the way grandmothers do:
+    slow, warm, and just for you.
+  </p>
+
+  <div class="players">
+    <div class="player">
+      <p class="player-label">Listen — Telugu</p>
+      <audio controls preload="none" src="/static/demo_telugu.mp3"></audio>
+    </div>
+    <div class="player">
+      <p class="player-label">Listen — English</p>
+      <audio controls preload="none" src="/static/demo_english.mp3"></audio>
+    </div>
+  </div>
+
+  <div class="cta-row">
+    <a class="btn btn-primary" href="/auth/google">Sign in with Google to begin</a>
+  </div>
+
+  <p class="fineprint">Two free stories. No card. No fuss.</p>
+</section>
+
+{% endblock %}

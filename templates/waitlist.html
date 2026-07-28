@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="card">
+  <p class="eyebrow">A gentle pause</p>
+  <h2 class="card-title">Nannamma has more stories waiting.</h2>
+  <p>
+    You've heard your two for now. We're adding new tales, new
+    languages, and a way to bring your own grandparent's voice to
+    life. Join the list and we'll bring them to you first.
+  </p>
+
+  <form method="post" action="/waitlist" class="setup-form">
+    <label class="field">
+      <span class="field-label">Email</span>
+      <input class="input" type="email" name="email" required
+             value="{{ email or '' }}" autocomplete="email">
+    </label>
+
+    <fieldset class="field">
+      <legend class="field-label">Would you pay ₹49 for more stories?</legend>
+      <div class="radio-row">
+        <label class="radio"><input type="radio" name="would_pay_49" value="yes"><span>Yes</span></label>
+        <label class="radio"><input type="radio" name="would_pay_49" value="maybe"><span>Maybe</span></label>
+        <label class="radio"><input type="radio" name="would_pay_49" value="no"><span>No</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend class="field-label">Want your own grandparent's voice?</legend>
+      <div class="radio-row">
+        <label class="radio"><input type="radio" name="wants_own_voice" value="yes"><span>Yes</span></label>
+        <label class="radio"><input type="radio" name="wants_own_voice" value="no"><span>No</span></label>
+      </div>
+    </fieldset>
+
+    <label class="field">
+      <span class="field-label">WhatsApp <span class="muted">(optional)</span></span>
+      <input class="input" type="text" name="whatsapp" inputmode="tel" maxlength="40" autocomplete="off">
+    </label>
+
+    <button class="btn btn-primary btn-lg" type="submit">Join the waitlist</button>
+  </form>
+</section>
+
+{% endblock %}

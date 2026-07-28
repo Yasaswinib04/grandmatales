@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Admin · Granny Tales{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2 class="card-title">Today</h2>
+  <div class="stats-grid">
+    <div class="stat">
+      <div class="stat-num">{{ today_sessions }}</div>
+      <div class="stat-label">Sessions today</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">₹{{ "%.2f"|format(today_spend) }}</div>
+      <div class="stat-label">Est. spend today</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">{{ total_users }}</div>
+      <div class="stat-label">Total users</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">{{ waitlist_count }}</div>
+      <div class="stat-label">Waitlist</div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2 class="card-title">Recent feedback</h2>
+  {% if recent_feedback %}
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>When</th><th>User</th><th>Rating</th><th>₹49</th><th>Own voice</th>
+          <th>Notes</th><th>Contact</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in recent_feedback %}
+          <tr>
+            <td class="muted">{{ f.created_at }}</td>
+            <td>{{ f.email or f.google_sub[:8] }}</td>
+            <td>{{ f.rating or "" }}</td>
+            <td>{{ f.would_pay_49 or "" }}</td>
+            <td>{{ f.wants_own_voice or "" }}</td>
+            <td>{{ f.notes or "" }}</td>
+            <td>{{ f.contact or "" }}{% if f.whatsapp_ok %} · WA ok{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No feedback yet.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

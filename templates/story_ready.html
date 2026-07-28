@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="card story-ready" id="storyReady"
+         data-session-url="{{ session_url }}">
+
+  <div class="settling" id="settlingState">
+    <div class="moon" aria-hidden="true"></div>
+    <h2 class="card-title">Nannamma is settling in…</h2>
+    <p class="muted">Tap when you're ready. She's just poured her tea.</p>
+
+    <a class="btn btn-primary btn-lg"
+       id="openStoryBtn"
+       href="{{ session_url }}"
+       target="_blank" rel="noopener">
+      Wake Nannamma →
+    </a>
+
+    <p class="fineprint">Talk to her — she loves when you ask questions.</p>
+    {% if language == "te" %}
+      <p class="fineprint">Nannamma speaks Telugu — chat with her in Telugu.</p>
+    {% endif %}
+  </div>
+
+  <div class="after" id="afterState" hidden>
+    <p class="eyebrow">Enjoy the story ✨</p>
+    <h2 class="card-title">Come back here when it's over</h2>
+    <p class="muted">
+      Nannamma opened in a new tab. When she's finished, tell us how it went.
+    </p>
+
+    <form method="post" action="/feedback" class="feedback-form">
+      <input type="hidden" name="session_id" value="{{ session_id }}">
+
+      <fieldset class="field">
+        <legend class="field-label">How was that?</legend>
+        <div class="radio-col">
+          <label class="radio"><input type="radio" name="rating" value="loved"><span>Loved it</span></label>
+          <label class="radio"><input type="radio" name="rating" value="okay"><span>It was okay</span></label>
+          <label class="radio"><input type="radio" name="rating" value="didnt_work"><span>It didn't quite work</span></label>
+        </div>
+      </fieldset>
+
+      <label class="field">
+        <span class="field-label">Anything you'd like to tell us? <span class="muted">(optional)</span></span>
+        <textarea class="input" name="notes" rows="3" maxlength="1000"></textarea>
+      </label>
+
+      <fieldset class="field">
+        <legend class="field-label">Would you pay ₹49 for a pack of new stories?</legend>
+        <div class="radio-row">
+          <label class="radio"><input type="radio" name="would_pay_49" value="yes"><span>Yes</span></label>
+          <label class="radio"><input type="radio" name="would_pay_49" value="maybe"><span>Maybe</span></label>
+          <label class="radio"><input type="radio" name="would_pay_49" value="no"><span>No</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend class="field-label">Would you want your OWN grandparent's voice telling these?</legend>
+        <div class="radio-col">
+          <label class="radio"><input type="radio" name="wants_own_voice" value="yes"><span>Yes, tell me more</span></label>
+          <label class="radio"><input type="radio" name="wants_own_voice" value="no"><span>No</span></label>
+        </div>
+      </fieldset>
+
+      <label class="field">
+        <span class="field-label">Leave a number if you'd like us to follow up <span class="muted">(optional)</span></span>
+        <input class="input" type="text" name="contact" inputmode="tel" maxlength="40" autocomplete="off">
+      </label>
+
+      <label class="checkbox">
+        <input type="checkbox" name="whatsapp_ok" value="1">
+        <span>WhatsApp okay</span>
+      </label>
+
+      <div class="cta-row">
+        <button class="btn btn-primary" type="submit">Submit</button>
+        {% if sessions_remaining > 0 %}
+          <a class="btn btn-ghost" href="/">Tell another story →</a>
+        {% else %}
+          <a class="btn btn-ghost" href="/">Home</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+
+<script src="/static/js/app.js"></script>
+{% endblock %}

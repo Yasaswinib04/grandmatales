@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="card center">
+  <div class="moon small" aria-hidden="true"></div>
+  <h2 class="card-title">Thank you 🌙</h2>
+  <p class="muted">Nannamma is glad you came by.</p>
+
+  <div class="cta-row">
+    {% if sessions_remaining > 0 %}
+      <a class="btn btn-primary" href="/">Tell another story →</a>
+    {% else %}
+      <a class="btn btn-primary" href="/">Home</a>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}
