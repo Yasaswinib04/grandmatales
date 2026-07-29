@@ -14,7 +14,10 @@ async def landing(request: Request):
     user = current_user(request)
     s = get_settings()
     if not user:
-        return templates.TemplateResponse("landing.html", {"request": request, "user": None})
+        return templates.TemplateResponse(
+            "landing.html",
+            {"request": request, "user": None, "has_telugu": s.has_telugu, "has_english": s.has_english},
+        )
     row = get_user(user["google_sub"])
     sessions_used = row["sessions_used"] if row else 0
     remaining = max(0, s.FREE_SESSIONS_PER_USER - sessions_used)
@@ -25,5 +28,7 @@ async def landing(request: Request):
             "user": user,
             "sessions_remaining": remaining,
             "free_total": s.FREE_SESSIONS_PER_USER,
+            "has_telugu": s.has_telugu,
+            "has_english": s.has_english,
         },
     )

@@ -14,14 +14,18 @@
   </p>
 
   <div class="players">
+    {% if has_telugu is not defined or has_telugu %}
     <div class="player">
       <p class="player-label">Listen — Telugu</p>
       <audio controls preload="none" src="/static/demo_telugu.mp3"></audio>
     </div>
+    {% endif %}
+    {% if has_english is not defined or has_english %}
     <div class="player">
       <p class="player-label">Listen — English</p>
       <audio controls preload="none" src="/static/demo_english.mp3"></audio>
     </div>
+    {% endif %}
   </div>
 
   <div class="cta-row">

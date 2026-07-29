@@ -43,6 +43,23 @@ class Settings(BaseSettings):
     def est_cost_per_session_inr(self) -> float:
         return (self.SESSION_TTL_SECONDS / 60.0) * self.COST_INR_PER_MINUTE
 
+    @property
+    def has_telugu(self) -> bool:
+        return bool(self.AGENT_ID_TELUGU.strip())
+
+    @property
+    def has_english(self) -> bool:
+        return bool(self.AGENT_ID_ENGLISH.strip())
+
+    @property
+    def available_languages(self) -> list[str]:
+        langs = []
+        if self.has_telugu:
+            langs.append("te")
+        if self.has_english:
+            langs.append("en")
+        return langs
+
 
 @lru_cache
 def get_settings() -> Settings:

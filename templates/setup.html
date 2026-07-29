@@ -18,19 +18,27 @@
                autocomplete="off" spellcheck="false" placeholder="e.g. Ira" />
       </label>
 
-      <fieldset class="field">
-        <legend class="field-label">Pick a language</legend>
-        <div class="radio-row">
-          <label class="radio">
-            <input type="radio" name="language" value="te" checked>
-            <span>తెలుగు</span>
-          </label>
-          <label class="radio">
-            <input type="radio" name="language" value="en">
-            <span>English</span>
-          </label>
-        </div>
-      </fieldset>
+      {% if has_telugu and has_english %}
+        <fieldset class="field">
+          <legend class="field-label">Pick a language</legend>
+          <div class="radio-row">
+            <label class="radio">
+              <input type="radio" name="language" value="te" checked>
+              <span>తెలుగు</span>
+            </label>
+            <label class="radio">
+              <input type="radio" name="language" value="en">
+              <span>English</span>
+            </label>
+          </div>
+        </fieldset>
+      {% elif has_telugu %}
+        <input type="hidden" name="language" value="te">
+        <p class="fineprint">Nannamma tells tonight's story in తెలుగు.</p>
+      {% elif has_english %}
+        <input type="hidden" name="language" value="en">
+        <p class="fineprint">Nannamma tells tonight's story in English.</p>
+      {% endif %}
 
       <button class="btn btn-primary btn-lg" type="submit">Start the story →</button>
       <p class="fineprint">You have {{ sessions_remaining }} of {{ free_total }} free stories.</p>
