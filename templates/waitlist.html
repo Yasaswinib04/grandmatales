@@ -1,46 +1,65 @@
 {% extends "base.html" %}
+
+{% block orbs %}
+  <div class="orb orb-green" style="top:-70px;right:-70px;width:240px;height:240px"></div>
+{% endblock %}
+
 {% block content %}
 
-<section class="card">
-  <p class="eyebrow">A gentle pause</p>
-  <h2 class="card-title">Nannamma has more stories waiting.</h2>
-  <p>
-    You've heard your two for now. We're adding new tales, new
-    languages, and a way to bring your own grandparent's voice to
-    life. Join the list and we'll bring them to you first.
-  </p>
+<div class="stack gap-20 pt-20">
 
-  <form method="post" action="/waitlist" class="setup-form">
+  <div class="stack gap-10">
+    <p class="eyebrow">For the grown-up</p>
+    <h1 class="display display-lg">That was the last tale in her pocket.</h1>
+    <p class="lede">
+      Two stories per account is all the beta allows. Join the waitlist and
+      she'll never have to stop choosing.
+    </p>
+  </div>
+
+  <div class="benefits">
+    <div class="benefit benefit-coral"><i>∞</i><span>Unlimited stories, every night</span></div>
+    <div class="benefit benefit-amber"><i>♪</i><span>Your own grandmother's voice, cloned</span></div>
+    <div class="benefit benefit-green"><i>✦</i><span>New tales added every week</span></div>
+  </div>
+
+  <form method="post" action="/waitlist" class="stack gap-20">
+
     <label class="field">
-      <span class="field-label">Email</span>
       <input class="input" type="email" name="email" required
-             value="{{ email or '' }}" autocomplete="email">
+             value="{{ email or '' }}" placeholder="amma@email.com" autocomplete="email">
     </label>
 
     <fieldset class="field">
-      <legend class="field-label">Would you pay ₹49 for more stories?</legend>
-      <div class="radio-row">
-        <label class="radio"><input type="radio" name="would_pay_49" value="yes"><span>Yes</span></label>
-        <label class="radio"><input type="radio" name="would_pay_49" value="maybe"><span>Maybe</span></label>
-        <label class="radio"><input type="radio" name="would_pay_49" value="no"><span>No</span></label>
+      <span class="field-label">Would you pay ₹49 for more stories?</span>
+      <div class="pills">
+        <label class="pill"><input type="radio" name="would_pay_49" value="yes">Yes</label>
+        <label class="pill"><input type="radio" name="would_pay_49" value="maybe">Maybe</label>
+        <label class="pill"><input type="radio" name="would_pay_49" value="no">No</label>
       </div>
     </fieldset>
 
     <fieldset class="field">
-      <legend class="field-label">Want your own grandparent's voice?</legend>
-      <div class="radio-row">
-        <label class="radio"><input type="radio" name="wants_own_voice" value="yes"><span>Yes</span></label>
-        <label class="radio"><input type="radio" name="wants_own_voice" value="no"><span>No</span></label>
+      <span class="field-label">Want your own grandparent's voice?</span>
+      <div class="pills">
+        <label class="pill"><input type="radio" name="wants_own_voice" value="yes">Yes</label>
+        <label class="pill"><input type="radio" name="wants_own_voice" value="no">No</label>
       </div>
     </fieldset>
 
     <label class="field">
-      <span class="field-label">WhatsApp <span class="muted">(optional)</span></span>
-      <input class="input" type="text" name="whatsapp" inputmode="tel" maxlength="40" autocomplete="off">
+      <span class="field-label">WhatsApp, if that's easier</span>
+      <input class="input" type="text" name="whatsapp" inputmode="tel" maxlength="40"
+             autocomplete="off" placeholder="Optional">
     </label>
 
-    <button class="btn btn-primary btn-lg" type="submit">Join the waitlist</button>
+    <div class="stack gap-10">
+      <button class="btn btn-coral" type="submit">Join the waitlist</button>
+      <a class="btn btn-quiet" href="/">Not right now</a>
+    </div>
+
   </form>
-</section>
+
+</div>
 
 {% endblock %}

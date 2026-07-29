@@ -1,17 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Admin · Granny Tales{% endblock %}
+{% block pageclass %}admin{% endblock %}
+
 {% block content %}
 
-<section class="card">
-  <h2 class="card-title">Today</h2>
-  <div class="stats-grid">
+<div class="stack gap-26 pt-20">
+
+  <div class="stack gap-6">
+    <p class="eyebrow">Her ledger</p>
+    <h1 class="display display-lg">Today</h1>
+  </div>
+
+  <div class="stats-grid" style="margin-top:0">
     <div class="stat">
       <div class="stat-num">{{ today_sessions }}</div>
-      <div class="stat-label">Sessions today</div>
+      <div class="stat-label">Stories told today</div>
     </div>
     <div class="stat">
       <div class="stat-num">₹{{ "%.2f"|format(today_spend) }}</div>
-      <div class="stat-label">Est. spend today</div>
+      <div class="stat-label">Estimated spend today</div>
     </div>
     <div class="stat">
       <div class="stat-num">{{ total_users }}</div>
@@ -19,38 +26,41 @@
     </div>
     <div class="stat">
       <div class="stat-num">{{ waitlist_count }}</div>
-      <div class="stat-label">Waitlist</div>
+      <div class="stat-label">On the waitlist</div>
     </div>
   </div>
-</section>
 
-<section class="card">
-  <h2 class="card-title">Recent feedback</h2>
-  {% if recent_feedback %}
-    <table class="tbl">
-      <thead>
-        <tr>
-          <th>When</th><th>User</th><th>Rating</th><th>₹49</th><th>Own voice</th>
-          <th>Notes</th><th>Contact</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for f in recent_feedback %}
-          <tr>
-            <td class="muted">{{ f.created_at }}</td>
-            <td>{{ f.email or f.google_sub[:8] }}</td>
-            <td>{{ f.rating or "" }}</td>
-            <td>{{ f.would_pay_49 or "" }}</td>
-            <td>{{ f.wants_own_voice or "" }}</td>
-            <td>{{ f.notes or "" }}</td>
-            <td>{{ f.contact or "" }}{% if f.whatsapp_ok %} · WA ok{% endif %}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  {% else %}
-    <p class="muted">No feedback yet.</p>
-  {% endif %}
-</section>
+  <div class="stack gap-10">
+    <h2 class="display display-md">Recent feedback</h2>
+    {% if recent_feedback %}
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>When</th><th>User</th><th>Rating</th><th>₹49</th>
+              <th>Own voice</th><th>Notes</th><th>Contact</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in recent_feedback %}
+              <tr>
+                <td class="muted">{{ f.created_at }}</td>
+                <td>{{ f.email or f.google_sub[:8] }}</td>
+                <td>{{ f.rating or "—" }}</td>
+                <td>{{ f.would_pay_49 or "—" }}</td>
+                <td>{{ f.wants_own_voice or "—" }}</td>
+                <td>{{ f.notes or "" }}</td>
+                <td>{{ f.contact or "" }}{% if f.whatsapp_ok %} · WA{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="lede">No feedback yet.</p>
+    {% endif %}
+  </div>
+
+</div>
 
 {% endblock %}

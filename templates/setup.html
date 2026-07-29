@@ -1,58 +1,117 @@
 {% extends "base.html" %}
+
+{% block orbs %}
+  <div class="orb orb-amber" style="top:-100px;right:-80px;width:250px;height:250px"></div>
+{% endblock %}
+
 {% block content %}
 
-<section class="card">
-  <p class="eyebrow">Tonight's story</p>
-  <h2 class="card-title">Who's listening tonight?</h2>
+{% if sessions_remaining == 0 %}
 
-  {% if sessions_remaining == 0 %}
-    <p class="notice">
-      You've heard your two stories for now.
-      <a href="/">Join the waitlist →</a> to be first when more arrive.
-    </p>
-  {% else %}
-    <form method="post" action="/start-story" class="setup-form">
+  <div class="middle stack gap-20">
+    <div class="stack gap-10">
+      <p class="eyebrow">For the grown-up</p>
+      <h1 class="display display-lg">That was the last tale in her pocket.</h1>
+      <p class="lede">
+        Two stories per account is all the beta allows. Join the list and
+        she'll never have to stop choosing.
+      </p>
+    </div>
+    <form method="post" action="/waitlist" class="stack gap-12">
+      <input class="input" type="email" name="email" required
+             value="{{ user.email }}" placeholder="amma@email.com" autocomplete="email">
+      <button class="btn btn-coral" type="submit">Join the waitlist</button>
+    </form>
+  </div>
+
+{% else %}
+
+  <div class="stack gap-20 pt-20">
+
+    <div class="stack gap-6">
+      <h1 class="display display-lg">Who's listening<br>tonight?</h1>
+      <p class="lede">She likes to say the name out loud.</p>
+    </div>
+
+    <form method="post" action="/start-story" class="stack gap-20" id="setupForm">
+
       <label class="field">
-        <span class="field-label">Child's name</span>
         <input class="input" type="text" name="child_name" maxlength="30"
-               autocomplete="off" spellcheck="false" placeholder="e.g. Ira" />
+               placeholder="Ira" autocomplete="off" spellcheck="false" enterkeyhint="done">
       </label>
 
       {% if has_telugu and has_english %}
         <fieldset class="field">
-          <legend class="field-label">Pick a language</legend>
-          <div class="radio-row">
-            <label class="radio">
+          <span class="field-label">Which tongue tonight?</span>
+          <div class="lang-list">
+            <label class="lang lang-te">
               <input type="radio" name="language" value="te" checked>
-              <span>తెలుగు</span>
+              <span class="lang-tag">Te</span>
+              <span class="lang-text">
+                <span class="lang-name">Telugu</span>
+                <span class="lang-note">The way Nannamma grew up telling it</span>
+              </span>
+              <span class="lang-check">✓</span>
             </label>
-            <label class="radio">
+            <label class="lang lang-en">
               <input type="radio" name="language" value="en">
-              <span>English</span>
+              <span class="lang-tag">En</span>
+              <span class="lang-text">
+                <span class="lang-name">English</span>
+                <span class="lang-note">For little ones who ask in English</span>
+              </span>
+              <span class="lang-check">✓</span>
             </label>
           </div>
         </fieldset>
-      {% elif has_telugu %}
-        <input type="hidden" name="language" value="te">
-        <p class="fineprint">Nannamma tells tonight's story in తెలుగు.</p>
-      {% elif has_english %}
-        <input type="hidden" name="language" value="en">
-        <p class="fineprint">Nannamma tells tonight's story in English.</p>
+      {% else %}
+        <fieldset class="field">
+          <span class="field-label">Tonight she tells it in</span>
+          <div class="lang-list">
+            {% if has_telugu %}
+              <input type="hidden" name="language" value="te">
+              <div class="lang lang-te" style="background:var(--tint-green);border-color:var(--green)">
+                <span class="lang-tag">Te</span>
+                <span class="lang-text">
+                  <span class="lang-name">Telugu</span>
+                  <span class="lang-note">The way Nannamma grew up telling it</span>
+                </span>
+              </div>
+            {% elif has_english %}
+              <input type="hidden" name="language" value="en">
+              <div class="lang lang-en" style="background:#EFF0FB;border-color:var(--indigo)">
+                <span class="lang-tag">En</span>
+                <span class="lang-text">
+                  <span class="lang-name">English</span>
+                  <span class="lang-note">For little ones who ask in English</span>
+                </span>
+              </div>
+            {% endif %}
+          </div>
+        </fieldset>
       {% endif %}
 
-      <button class="btn btn-primary btn-lg" type="submit">Start the story →</button>
-      <p class="fineprint">You have {{ sessions_remaining }} of {{ free_total }} free stories.</p>
-    </form>
-  {% endif %}
-</section>
+      <div class="stack gap-10">
+        <p class="eyebrow">She is learning</p>
+        <div class="learning">
+          {% if not has_english %}<span>English</span>{% endif %}
+          <span>Hindi</span><span>Tamil</span><span>Kannada</span><span>Marathi</span>
+        </div>
+      </div>
 
-<section class="info-strip">
-  <p>
-    Tonight, Nannamma tells a story of clever Birbal — the pot of
-    wisdom, the counting of the crows, the mango tree. She picks one
-    for you, the way she always did for her students.
-  </p>
-  <p class="muted">More storytellers coming soon.</p>
-</section>
+      <div class="stack gap-10">
+        <button class="btn btn-ink" type="submit" id="startBtn">Go and say hello</button>
+        <p class="fineprint" style="text-align:center">
+          {{ sessions_remaining }} of {{ free_total }} free stories left.
+          She chooses the tale — never the same one twice.
+        </p>
+      </div>
+
+    </form>
+  </div>
+
+{% endif %}
 
 {% endblock %}
+
+{% block scripts %}<script src="/static/js/app.js"></script>{% endblock %}

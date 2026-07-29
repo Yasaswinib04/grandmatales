@@ -5,7 +5,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from ..auth import current_user
 from ..config import get_settings
-from ..db import get_user, insert_feedback, insert_waitlist
+from ..db import get_user, insert_feedback, insert_waitlist, waitlist_position
 from ..main_deps import templates
 from ..util import get_logger
 
@@ -67,6 +67,20 @@ async def submit_waitlist(
         whatsapp=(whatsapp or "").strip() or None,
     )
     log.info("waitlist joined email=%s google_sub=%s", email, google_sub)
+    position = waitlist_position(email.strip())
     return templates.TemplateResponse(
-        "waitlist_thanks.html", {"request": request, "user": user, "email": email}
+        "waitlist_thanks.html",
+        {
+            "request": request,
+            "user": user,
+            "email": email,
+            "queue_position": position or None,
+            "queue_suffix": _ordinal_suffix(position),
+        },
     )
+
+
+def _ordinal_suffix(n: int) -> str:
+    if 11 <= (n % 100) <= 13:
+        return "th"
+    return {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")

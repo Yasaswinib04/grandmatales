@@ -1,13 +1,37 @@
 {% extends "base.html" %}
+{% block themecolor %}#EEF4EF{% endblock %}
+
+{% block orbs %}
+  <div class="orb orb-green" style="top:120px;left:50%;margin-left:-140px;width:280px;height:280px;animation:breatheSlow 7s ease-in-out infinite"></div>
+{% endblock %}
+
 {% block content %}
 
-<section class="card center">
-  <div class="moon small" aria-hidden="true"></div>
-  <h2 class="card-title">You're on the list 🌙</h2>
-  <p class="muted">We'll write to <strong>{{ email }}</strong> when Nannamma has more to tell.</p>
-  <div class="cta-row">
-    <a class="btn btn-ghost" href="/">Home</a>
+<div class="middle center stack gap-26">
+
+  <div style="width:86px;height:86px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;font-size:36px;box-shadow:0 12px 30px rgba(111,169,135,.32)">✓</div>
+
+  <div class="stack gap-12 center">
+    <h1 class="display display-lg">
+      {% if queue_position %}You're {{ queue_position }}{{ queue_suffix }}<br>in her queue.{% else %}You're in her queue.{% endif %}
+    </h1>
+    <p class="lede" style="max-width:280px">
+      She'll call for you by name when it's your turn. We'll write to
+      <strong>{{ email }}</strong> the moment she has new tales.
+    </p>
   </div>
-</section>
+
+  <div class="note-card" style="background:#fff;border-color:#DCE7E0">
+    <p class="lede" style="color:#5F6F66">
+      Nannamma is learning Hindi, Tamil, Kannada and Marathi —
+      and we're working on giving her your own grandparent's voice.
+    </p>
+  </div>
+
+  <div class="btn-row" style="align-self:stretch">
+    <a class="btn btn-ink" href="/">Back to the beginning</a>
+  </div>
+
+</div>
 
 {% endblock %}

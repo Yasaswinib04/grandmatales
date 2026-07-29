@@ -112,5 +112,6 @@ async def start_story(request: Request, language: str = Form(...), child_name: s
             "child_name": clean_name,
             "language": language,
             "sessions_remaining": remaining,
+            "ttl_minutes": max(1, round(s.SESSION_TTL_SECONDS / 60)),
         },
     )

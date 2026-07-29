@@ -1,13 +1,34 @@
 {% extends "base.html" %}
+{% block pageclass %}night{% endblock %}
+{% block themecolor %}#161219{% endblock %}
+
+{% block orbs %}
+  <div class="glow glow-indigo" style="top:150px;left:50%;margin-left:-130px;width:260px;height:260px;animation:breatheSlow 8s ease-in-out infinite"></div>
+{% endblock %}
+
 {% block content %}
 
-<section class="card center">
-  <div class="moon small" aria-hidden="true"></div>
-  <h2 class="card-title">Something interrupted Nannamma</h2>
-  <p class="muted">{{ message or "Please try again in a moment." }}</p>
-  <div class="cta-row">
-    <a class="btn btn-primary" href="/">Try again</a>
+<div class="middle center stack gap-26">
+
+  <div class="portrait portrait-md">NANNAMMA<br>asleep</div>
+
+  <div class="stack gap-12 center">
+    <h1 class="display display-md">Nannamma has dozed off mid-sentence.</h1>
+    <p class="lede" style="max-width:280px">
+      {{ message or "It happens to the best storytellers. Shall we wake her gently?" }}
+    </p>
   </div>
-</section>
+
+  <div class="btn-row" style="align-self:stretch">
+    <a class="btn btn-amber" href="/">Wake her up</a>
+    <a class="btn btn-soft" href="/logout">Let her sleep — goodnight</a>
+  </div>
+
+  <p class="fineprint">
+    She'll pick up right where she left off.<br>
+    This didn't count against your free stories.
+  </p>
+
+</div>
 
 {% endblock %}

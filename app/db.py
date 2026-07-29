@@ -157,6 +157,16 @@ def insert_waitlist(
             conn.execute("UPDATE users SET on_waitlist = 1 WHERE google_sub=?", (google_sub,))
 
 
+def waitlist_position(email: str) -> int:
+    """1-based position of this email's first waitlist entry."""
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT COUNT(*) AS c FROM waitlist WHERE id <= (SELECT MIN(id) FROM waitlist WHERE email = ?)",
+            (email,),
+        ).fetchone()
+        return int(row["c"] or 0)
+
+
 def admin_stats() -> dict:
     with get_conn() as conn:
         today_sessions = conn.execute(

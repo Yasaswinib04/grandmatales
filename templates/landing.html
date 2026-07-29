@@ -1,38 +1,60 @@
 {% extends "base.html" %}
+
+{% block orbs %}
+  <div class="orb orb-amber"  style="top:-90px;left:-70px;width:280px;height:280px"></div>
+  <div class="orb orb-indigo" style="top:40px;right:-90px;width:240px;height:240px"></div>
+{% endblock %}
+
 {% block content %}
 
-<section class="hero">
-  <p class="eyebrow">Kathalu by Nannamma</p>
-  <h1 class="hero-title">Granny Tales</h1>
-  <p class="hero-lede">
-    Bedtime stories, told in a voice you'll want to keep.
-  </p>
-  <p class="hero-body">
-    Nannamma is a retired village schoolteacher — and my mother.<br>
-    She tells the old Akbar–Birbal tales the way grandmothers do:
-    slow, warm, and just for you.
-  </p>
+<div class="middle center stack gap-20 pt-26">
 
-  <div class="players">
-    {% if has_telugu is not defined or has_telugu %}
-    <div class="player">
-      <p class="player-label">Listen — Telugu</p>
-      <audio controls preload="none" src="/static/demo_telugu.mp3"></audio>
-    </div>
-    {% endif %}
-    {% if has_english is not defined or has_english %}
-    <div class="player">
-      <p class="player-label">Listen — English</p>
-      <audio controls preload="none" src="/static/demo_english.mp3"></audio>
-    </div>
-    {% endif %}
+  <div class="portrait-halo">
+    <div class="portrait portrait-lg">illustration<br>NANNAMMA<br>portrait</div>
   </div>
 
-  <div class="cta-row">
-    <a class="btn btn-primary" href="/auth/google">Sign in with Google to begin</a>
+  <div class="stack gap-10 center">
+    <h1 class="display display-xl">Nannamma<br>is awake.</h1>
+    <p class="lede" style="max-width:270px">
+      She keeps the old tales from Akbar's court, and she decides
+      which one you need tonight. Sit close.
+    </p>
   </div>
 
-  <p class="fineprint">Two free stories. No card. No fuss.</p>
-</section>
+</div>
+
+<div class="stack gap-12" style="padding-bottom:8px">
+
+  <a class="btn btn-white" href="/auth/google">
+    <span class="g-mark"></span>
+    Continue with Google
+  </a>
+
+  {% if has_telugu is not defined or has_telugu or has_english %}
+    <button class="btn btn-soft" type="button" id="hearBtn" aria-expanded="false" aria-controls="hearPanel">
+      <span style="width:0;height:0;border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent"></span>
+      Hear her voice first
+    </button>
+
+    <div class="hear" id="hearPanel" hidden>
+      {% if has_telugu is not defined or has_telugu %}
+        <div class="hear-row"><p class="eyebrow">Telugu</p></div>
+        <audio controls preload="none" src="/static/demo_telugu.mp3"></audio>
+      {% endif %}
+      {% if has_english is not defined or has_english %}
+        <div class="hear-row" style="margin-top:12px"><p class="eyebrow">English</p></div>
+        <audio controls preload="none" src="/static/demo_english.mp3"></audio>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <p class="fineprint" style="text-align:center;margin-top:4px">
+    Two free stories with your account.<br>
+    Nannamma chooses the tales — you just listen.
+  </p>
+
+</div>
 
 {% endblock %}
+
+{% block scripts %}<script src="/static/js/app.js"></script>{% endblock %}

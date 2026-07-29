@@ -1,89 +1,150 @@
 {% extends "base.html" %}
+{% block themecolor %}#FFF9EF{% endblock %}
+
 {% block content %}
 
-<section class="card story-ready" id="storyReady"
-         data-session-url="{{ session_url }}">
+<div id="storyFlow" class="flow"
+     data-session-url="{{ session_url }}"
+     data-settle-ms="7000">
 
-  <div class="settling" id="settlingState">
-    <div class="moon" aria-hidden="true"></div>
-    <h2 class="card-title">Nannamma is settling in…</h2>
-    <p class="muted">Tap when you're ready. She's just poured her tea.</p>
+  <!-- ── 04 · She has chosen ─────────────────────────────────────────── -->
+  <section class="stack gap-20 pt-20" id="stateReveal">
 
-    <a class="btn btn-primary btn-lg"
-       id="openStoryBtn"
-       href="{{ session_url }}"
-       target="_blank" rel="noopener">
-      Wake Nannamma →
-    </a>
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <div class="portrait portrait-sm"></div>
+      <p class="she-says">
+        “I've already picked one for tonight{% if child_name %}, {{ child_name }}{% endif %}.
+        Don't argue with your grandmother.”
+      </p>
+    </div>
 
-    <p class="fineprint">Talk to her — she loves when you ask questions.</p>
-    {% if language == "te" %}
-      <p class="fineprint">Nannamma speaks Telugu — chat with her in Telugu.</p>
-    {% endif %}
-  </div>
+    <div class="middle">
+      <div class="tale-card">
+        <div class="tale-cover"><p class="eyebrow">illustration · story cover</p></div>
+        <div class="tale-body">
+          <p class="eyebrow">Tonight's tale</p>
+          <h1 class="tale-title">She won't say which one.</h1>
+          <p class="lede">You'll know it when she starts. That's how she likes it.</p>
+          <div class="tale-meta">
+            <span class="tag tag-coral">about {{ ttl_minutes }} minutes</span>
+            <span class="tag tag-amber">{{ "Telugu" if language == "te" else "English" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
 
-  <div class="after" id="afterState" hidden>
-    <p class="eyebrow">Enjoy the story ✨</p>
-    <h2 class="card-title">Come back here when it's over</h2>
-    <p class="muted">
-      Nannamma opened in a new tab. When she's finished, tell us how it went.
-    </p>
+    <div class="stack gap-10">
+      <a class="btn btn-coral" id="openStoryBtn"
+         href="{{ session_url }}" target="_blank" rel="noopener">
+        Tell me, Nannamma
+      </a>
+      <p class="fineprint" style="text-align:center">
+        She opens in a new window — come back here when she's done.<br>
+        Talk to her. She loves when you ask questions.
+        {% if language == "te" %}<br>Chat with her in Telugu.{% endif %}
+      </p>
+    </div>
 
-    <form method="post" action="/feedback" class="feedback-form">
+  </section>
+
+  <!-- ── 05 · Settling in ────────────────────────────────────────────── -->
+  <section class="middle center stack gap-26" id="stateSettling" hidden>
+    <div class="chair">illustration<br>WOODEN<br>CHAIR + LAMP</div>
+    <div class="stack gap-10 center">
+      <h2 class="display display-md" id="settleLine">Nannamma is pulling<br>her chair closer…</h2>
+      <p class="lede" id="settleSub">She clears her throat. She always does.</p>
+    </div>
+    <div class="dots"><span></span><span></span><span></span></div>
+    <p class="fineprint">If her window didn't open,
+      <a href="{{ session_url }}" target="_blank" rel="noopener">tap here</a>.</p>
+  </section>
+
+  <!-- ── 08 · Goodnight + the grown-up's bit ─────────────────────────── -->
+  <section class="stack gap-20" id="stateGoodnight" hidden>
+
+    <div class="center stack gap-16" style="padding-top:26px">
+      <div class="moon"></div>
+      <div class="stack gap-12 center">
+        <h2 class="display display-lg">That's one story,<br>my dear.</h2>
+        <p class="lede" style="max-width:270px">
+          She's put the lamp out and gone back to her chair.
+          {% if sessions_remaining > 0 %}She'll tell you one more, if you ask.{% endif %}
+        </p>
+        <span class="chip">
+          {% if sessions_remaining > 0 %}
+            {{ sessions_remaining }} {{ "story" if sessions_remaining == 1 else "stories" }} left in your account
+          {% else %}
+            That was your last free story
+          {% endif %}
+        </span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      {% if sessions_remaining > 0 %}
+        <a class="btn btn-cream btn-white" href="/">One more, please</a>
+      {% else %}
+        <a class="btn btn-cream btn-white" href="/">Join her waitlist</a>
+      {% endif %}
+    </div>
+
+    <form method="post" action="/feedback" class="grownup stack gap-20">
       <input type="hidden" name="session_id" value="{{ session_id }}">
 
-      <fieldset class="field">
-        <legend class="field-label">How was that?</legend>
-        <div class="radio-col">
-          <label class="radio"><input type="radio" name="rating" value="loved"><span>Loved it</span></label>
-          <label class="radio"><input type="radio" name="rating" value="okay"><span>It was okay</span></label>
-          <label class="radio"><input type="radio" name="rating" value="didnt_work"><span>It didn't quite work</span></label>
-        </div>
-      </fieldset>
-
-      <label class="field">
-        <span class="field-label">Anything you'd like to tell us? <span class="muted">(optional)</span></span>
-        <textarea class="input" name="notes" rows="3" maxlength="1000"></textarea>
-      </label>
-
-      <fieldset class="field">
-        <legend class="field-label">Would you pay ₹49 for a pack of new stories?</legend>
-        <div class="radio-row">
-          <label class="radio"><input type="radio" name="would_pay_49" value="yes"><span>Yes</span></label>
-          <label class="radio"><input type="radio" name="would_pay_49" value="maybe"><span>Maybe</span></label>
-          <label class="radio"><input type="radio" name="would_pay_49" value="no"><span>No</span></label>
-        </div>
-      </fieldset>
-
-      <fieldset class="field">
-        <legend class="field-label">Would you want your OWN grandparent's voice telling these?</legend>
-        <div class="radio-col">
-          <label class="radio"><input type="radio" name="wants_own_voice" value="yes"><span>Yes, tell me more</span></label>
-          <label class="radio"><input type="radio" name="wants_own_voice" value="no"><span>No</span></label>
-        </div>
-      </fieldset>
-
-      <label class="field">
-        <span class="field-label">Leave a number if you'd like us to follow up <span class="muted">(optional)</span></span>
-        <input class="input" type="text" name="contact" inputmode="tel" maxlength="40" autocomplete="off">
-      </label>
-
-      <label class="checkbox">
-        <input type="checkbox" name="whatsapp_ok" value="1">
-        <span>WhatsApp okay</span>
-      </label>
-
-      <div class="cta-row">
-        <button class="btn btn-primary" type="submit">Submit</button>
-        {% if sessions_remaining > 0 %}
-          <a class="btn btn-ghost" href="/">Tell another story →</a>
-        {% else %}
-          <a class="btn btn-ghost" href="/">Home</a>
-        {% endif %}
+      <div class="stack gap-6">
+        <p class="eyebrow">For the grown-up</p>
+        <h3 class="display display-md">How was that?</h3>
       </div>
-    </form>
-  </div>
-</section>
 
-<script src="/static/js/app.js"></script>
+      <fieldset class="field">
+        <div class="pills pills-col">
+          <label class="pill"><input type="radio" name="rating" value="loved">Loved it</label>
+          <label class="pill"><input type="radio" name="rating" value="okay">It was okay</label>
+          <label class="pill"><input type="radio" name="rating" value="didnt_work">Didn't quite work</label>
+        </div>
+      </fieldset>
+
+      <label class="field">
+        <span class="field-label">Anything you'd like to tell us?</span>
+        <textarea class="input" name="notes" rows="3" maxlength="1000"
+                  placeholder="Optional — she won't read it, but I will."></textarea>
+      </label>
+
+      <fieldset class="field">
+        <span class="field-label">Would you pay ₹49 for a pack of new stories?</span>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="would_pay_49" value="yes">Yes</label>
+          <label class="pill"><input type="radio" name="would_pay_49" value="maybe">Maybe</label>
+          <label class="pill"><input type="radio" name="would_pay_49" value="no">No</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <span class="field-label">Would you want your own grandparent's voice telling these?</span>
+        <div class="pills pills-col">
+          <label class="pill"><input type="radio" name="wants_own_voice" value="yes">Yes, tell me more</label>
+          <label class="pill"><input type="radio" name="wants_own_voice" value="no">No</label>
+        </div>
+      </fieldset>
+
+      <label class="field">
+        <span class="field-label">A number, if you'd like us to follow up</span>
+        <input class="input" type="text" name="contact" inputmode="tel" maxlength="40"
+               autocomplete="off" placeholder="Optional">
+      </label>
+
+      <label class="check">
+        <input type="checkbox" name="whatsapp_ok" value="1">
+        WhatsApp is okay
+      </label>
+
+      <button class="btn btn-soft" type="submit">Send it</button>
+    </form>
+
+  </section>
+
+</div>
+
 {% endblock %}
+
+{% block scripts %}<script src="/static/js/app.js"></script>{% endblock %}

@@ -1,16 +1,27 @@
 {% extends "base.html" %}
+{% block pageclass %}night night-warm{% endblock %}
+{% block themecolor %}#1C1720{% endblock %}
+
 {% block content %}
 
-<section class="card center">
-  <div class="moon small" aria-hidden="true"></div>
-  <h2 class="card-title">Nannamma is out of story time today</h2>
-  <p class="muted">
-    She's told many stories today already. Come back tomorrow —
-    she'll have fresh tea and a fresh tale.
-  </p>
-  <div class="cta-row">
-    <a class="btn btn-ghost" href="/">Home</a>
+<div class="middle center stack gap-26">
+
+  <div class="moon"></div>
+
+  <div class="stack gap-12 center">
+    <h1 class="display display-lg">Her voice has<br>gone hoarse.</h1>
+    <p class="lede" style="max-width:280px">
+      Nannamma has told all the stories she has in her tonight.
+      She'll have her tea, rest her throat, and be ready again tomorrow.
+    </p>
   </div>
-</section>
+
+  <div class="btn-row" style="align-self:stretch">
+    <a class="btn btn-cream btn-white" href="/">Back to the shelf</a>
+  </div>
+
+  <p class="fineprint">This didn't count against your free stories.</p>
+
+</div>
 
 {% endblock %}
