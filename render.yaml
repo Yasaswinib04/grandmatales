@@ -35,8 +35,9 @@ services:
         sync: false
       - key: AGENT_ID_TELUGU
         sync: false
-      - key: AGENT_ID_ENGLISH
-        sync: false
+      # AGENT_ID_ENGLISH: intentionally omitted for the Telugu-only launch.
+      # When you create an English agent, add this key in the Render dashboard
+      # (Environment tab) with the real agent id — English turns on automatically.
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
