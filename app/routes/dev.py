@@ -49,8 +49,12 @@ async def dev_story(request: Request, story_id: str = "", secs: int = 0):
         {
             "request": request,
             "user": {"google_sub": "dev", "email": "dev@localhost", "name": "Dev"},
-            # about:blank keeps the frame inert — the layout is what's under test
-            "session_url": "about:blank",
+            # No credentials: app.js finds no token and shows the "she's dozed
+            # off" state, so the layout is testable without a paid session.
+            "lk_token": "",
+            "lk_url": "",
+            "room_name": "dev-room",
+            "captions_url": "",
             "session_id": 0,
             "child_name": "Ira",
             "language": "te",
@@ -58,6 +62,5 @@ async def dev_story(request: Request, story_id: str = "", secs: int = 0):
             "ttl_minutes": max(1, round(ttl / 60)),
             "ttl_seconds": ttl,
             "story": story,
-            "embed_mode": s.EMBED_MODE,
         },
     )

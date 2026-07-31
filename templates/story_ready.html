@@ -4,8 +4,9 @@
 {% block content %}
 
 <div id="storyFlow" class="flow"
-     data-session-url="{{ session_url }}"
-     data-embed-mode="{{ embed_mode }}"
+     data-lk-token="{{ lk_token }}"
+     data-lk-url="{{ lk_url }}"
+     data-captions-url="{{ captions_url }}"
      data-session-id="{{ session_id }}"
      data-ttl-seconds="{{ ttl_seconds }}"
      data-settle-ms="4200">
@@ -39,24 +40,13 @@
     </div>
 
     <div class="stack gap-10">
-      {% if embed_mode == "tab" %}
-        <a class="btn btn-coral" id="openStoryBtn"
-           href="{{ session_url }}" target="_blank" rel="noopener">
-          Tell me, Nannamma
-        </a>
-        <p class="fineprint" style="text-align:center">
-          She opens in a new window — come back here when she's done.<br>
-          Talk to her. She loves when you ask questions.
-        </p>
-      {% else %}
-        <button class="btn btn-coral" id="openStoryBtn" type="button">
-          Tell me, Nannamma
-        </button>
-        <p class="fineprint" style="text-align:center">
-          Talk to her. She loves when you ask questions.
-          {% if language == "te" %}<br>Chat with her in Telugu.{% endif %}
-        </p>
-      {% endif %}
+      <button class="btn btn-coral" id="openStoryBtn" type="button">
+        Tell me, Nannamma
+      </button>
+      <p class="fineprint" style="text-align:center">
+        Talk to her. She loves when you ask questions.
+        {% if language == "te" %}<br>Chat with her in Telugu.{% endif %}
+      </p>
       <p class="fineprint" style="text-align:center">
         She chooses the tale each night — never the same one twice.
       </p>
@@ -86,9 +76,13 @@
     </div>
 
     <div class="lamp-stage">
-      <iframe id="vaaniFrame" class="vaani-frame" title="Nannamma"
-              allow="microphone; autoplay"
-              referrerpolicy="no-referrer"></iframe>
+      <!-- Her voice. Nothing to look at — the design asks for a room that
+           feels occupied, not a video call. The bars move with what she says. -->
+      <audio id="storyAudio" autoplay></audio>
+      <div class="bars" id="storyBars" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <p class="lamp-caption" id="storyCaption" hidden></p>
     </div>
 
     <div class="center stack gap-6">
@@ -110,6 +104,14 @@
       </p>
     </div>
   </section>
+
+  <!-- Some browsers won't play sound until the page has been touched. If that
+       happens we ask, in her voice, rather than letting the room stay silent. -->
+  <div class="tap-to-hear" id="tapToHear" hidden>
+    <button class="btn btn-coral" id="tapToHearBtn" type="button">
+      Tap to hear Nannamma
+    </button>
+  </div>
 
   <!-- ── 07 · She dozed off ──────────────────────────────────────────── -->
   <section class="middle center stack gap-26" id="stateAsleep" hidden>
@@ -134,10 +136,6 @@
     <p class="fineprint" style="text-align:center" id="refundNote">
       She'll start again from the beginning.<br>
       This won't count against your stories.
-    </p>
-
-    <p class="fineprint" style="text-align:center">
-      <a href="{{ session_url }}" target="_blank" rel="noopener">Open her window instead</a>
     </p>
   </section>
 
@@ -230,4 +228,7 @@
 
 {% endblock %}
 
-{% block scripts %}<script src="/static/js/app.js"></script>{% endblock %}
+{% block scripts %}
+<script src="/static/js/livekit-client.umd.js"></script>
+<script src="/static/js/app.js"></script>
+{% endblock %}

@@ -10,8 +10,12 @@ class Settings(BaseSettings):
 
     # Vaani
     VAANI_API_KEY: str = ""
+    VAANI_BASE_URL: str = "https://api.vaanivoice.ai"
+    VAANI_TIMEOUT: float = 30.0
     AGENT_ID_TELUGU: str = ""
     AGENT_ID_ENGLISH: str = ""
+    # Grandmothers are never in a rush. 0.6–1.4 per Vaani; slightly under 1.
+    VOICE_SPEED: float = 0.95
 
     # Google OAuth
     GOOGLE_CLIENT_ID: str = ""
@@ -25,11 +29,6 @@ class Settings(BaseSettings):
 
     # Admin
     ADMIN_PASSWORD: str = "change-me"
-
-    # How Nannamma's live session is shown. "iframe" keeps her inside our
-    # lamp screen; "tab" opens the Vaani window separately (fallback if the
-    # embed refuses to load inside an iframe). Swappable via env, no deploy.
-    EMBED_MODE: str = "iframe"
 
     # App / deploy
     ENV: str = "dev"  # "dev" or "prod"

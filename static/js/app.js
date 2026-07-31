@@ -41,7 +41,11 @@
   var endBtn    = document.getElementById('endStoryBtn');
   var line      = document.getElementById('settleLine');
   var sub       = document.getElementById('settleSub');
-  var frame     = document.getElementById('vaaniFrame');
+  var audio     = document.getElementById('storyAudio');
+  var bars      = document.getElementById('storyBars');
+  var caption   = document.getElementById('storyCaption');
+  var tapWrap   = document.getElementById('tapToHear');
+  var tapBtn    = document.getElementById('tapToHearBtn');
   var fill      = document.getElementById('storyProgressFill');
   var timeLeft  = document.getElementById('storyTimeLeft');
   var asleep    = document.getElementById('stateAsleep');
@@ -52,9 +56,14 @@
   var sessionId = flow.getAttribute('data-session-id');
   if (!reveal || !settling || !goodnight || !openBtn) return;
 
-  var sessionUrl = flow.getAttribute('data-session-url');
-  var embedMode  = flow.getAttribute('data-embed-mode') || 'iframe';
-  var ttlSeconds = parseInt(flow.getAttribute('data-ttl-seconds'), 10) || 400;
+  var lkToken     = flow.getAttribute('data-lk-token');
+  var lkUrl       = flow.getAttribute('data-lk-url');
+  var captionsUrl = flow.getAttribute('data-captions-url');
+  var ttlSeconds  = parseInt(flow.getAttribute('data-ttl-seconds'), 10) || 400;
+
+  var room = null;
+  var captionSocket = null;
+  var ended = false;
 
   // Latency is always an action — she is never "loading", she is doing
   // something physical. Three beats on rotation so a long wait keeps moving.
@@ -86,10 +95,18 @@
     clearInterval(tickTimer);
   }
 
+  function leaveRoom() {
+    // Her voice must never outlive the screen.
+    if (captionSocket) { try { captionSocket.close(); } catch (e) {} captionSocket = null; }
+    if (room) { try { room.disconnect(); } catch (e) {} room = null; }
+    if (audio) { try { audio.pause(); audio.srcObject = null; } catch (e) {} }
+  }
+
   function toGoodnight() {
+    if (ended) return;
+    ended = true;
     stopTimers();
-    // Let her window go quiet — otherwise her voice outlives the screen.
-    if (frame) frame.removeAttribute('src');
+    leaveRoom();
     show(goodnight, 'night night-warm');
   }
 
@@ -131,22 +148,91 @@
     var wait = parseInt(flow.getAttribute('data-settle-ms'), 10) || 4200;
     settleTimer = setTimeout(function () {
       clearInterval(beatTimer);
-      if (embedMode === 'iframe' && frame) startStory();
-      else show(goodnight, 'night night-warm');
+      startStory();
     }, wait);
   }
 
-  openBtn.addEventListener('click', function () {
-    if (embedMode === 'iframe' && frame) {
-      // Load her session while the settling beats play, so by the time the
-      // lamp screen appears she is already connected and talking.
-      if (!frame.getAttribute('src')) frame.setAttribute('src', sessionUrl);
-      startSettling();
-    } else {
-      // The <a target="_blank"> opens from the user's own gesture, so we never
-      // fight a popup blocker. We only swap what our tab is showing.
-      setTimeout(startSettling, 200);
+  /* ── her voice: join the LiveKit room the agent was dispatched to ──── */
+
+  function attachHerVoice(track) {
+    if (!audio) return;
+    track.attach(audio);
+    // Autoplay may be refused until the page has been interacted with. The
+    // tap that started the story usually counts, but not always — so ask
+    // rather than leaving a silent room.
+    var p = audio.play();
+    if (p && p.catch) {
+      p.catch(function () {
+        if (tapWrap) tapWrap.hidden = false;
+      });
     }
+  }
+
+  function connectRoom() {
+    if (!window.LivekitClient || !lkToken || !lkUrl) {
+      // No client, no credentials — she can't speak. Say so in her voice.
+      toAsleep();
+      return Promise.resolve();
+    }
+    var LK = window.LivekitClient;
+    room = new LK.Room({ adaptiveStream: true, dynacast: true });
+
+    room.on(LK.RoomEvent.TrackSubscribed, function (track) {
+      if (track.kind === LK.Track.Kind.Audio) attachHerVoice(track);
+    });
+    // The agent leaving, or the room closing, is the story ending — this is
+    // the signal we never had before, and it beats guessing from a timer.
+    room.on(LK.RoomEvent.ParticipantDisconnected, function () { toGoodnight(); });
+    room.on(LK.RoomEvent.Disconnected, function () { toGoodnight(); });
+
+    return room.connect(lkUrl, lkToken)
+      .then(function () {
+        // She needs to hear the child for the story to be a conversation.
+        // If the mic is refused she can still tell it — so don't fail here.
+        return room.localParticipant.setMicrophoneEnabled(true)
+          .catch(function () { /* listening-only is still a bedtime story */ });
+      })
+      .catch(function () { toAsleep(); });
+  }
+
+  /* ── live captions: real events instead of a blind countdown ───────── */
+
+  function openCaptions() {
+    if (!captionsUrl || !window.WebSocket) return;
+    try {
+      captionSocket = new WebSocket(captionsUrl);
+    } catch (e) {
+      return;
+    }
+    captionSocket.onmessage = function (ev) {
+      var msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+
+      if (msg.type === 'call_ended') { toGoodnight(); return; }
+
+      if (msg.type === 'agent_thinking' && wobble) {
+        wobble.hidden = false;
+        setTimeout(function () { if (wobble) wobble.hidden = true; }, 2500);
+        return;
+      }
+
+      // Read-along: show only her finished lines, never the child's.
+      if (msg.type === 'transcript' && caption && msg.segment) {
+        var seg = msg.segment;
+        if (seg.speaker === 'agent' && seg.is_final && seg.text) {
+          caption.textContent = '“' + seg.text + '”';
+          caption.hidden = false;
+        }
+      }
+    };
+  }
+
+  openBtn.addEventListener('click', function () {
+    // Connect while the settling beats play, so by the time the lamp screen
+    // appears she is already in the room and clearing her throat.
+    connectRoom();
+    openCaptions();
+    startSettling();
   });
 
   if (endBtn) endBtn.addEventListener('click', toGoodnight);
@@ -177,8 +263,10 @@
   }
 
   function toAsleep() {
+    if (ended) return;
+    ended = true;
     stopTimers();
-    if (frame) frame.removeAttribute('src');
+    leaveRoom();
     if (asleep) {
       askForRefund();
       show(asleep, 'night');
@@ -201,4 +289,15 @@
   }
 
   if (sleepBtn) sleepBtn.addEventListener('click', toGoodnight);
+
+  if (tapBtn) {
+    tapBtn.addEventListener('click', function () {
+      if (audio) audio.play().catch(function () {});
+      if (tapWrap) tapWrap.hidden = true;
+    });
+  }
+
+  // A closed tab should end the session, not leave her talking to an empty
+  // room while the meter runs.
+  window.addEventListener('pagehide', leaveRoom);
 })();

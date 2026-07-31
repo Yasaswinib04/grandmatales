@@ -104,16 +104,16 @@ async def start_story(request: Request, language: str = Form(...), child_name: s
         agent_id=agent_id,
         child_name=clean_name,
         language=language,
-        session_token=created.session_token,
+        session_token=created.room_name,
         est_cost_inr=s.est_cost_per_session_inr,
         story_id=story["id"],
     )
 
     log.info(
-        "session created id=%s user=%s token=%s",
+        "session created id=%s user=%s room=%s",
         session_id,
         user["google_sub"],
-        created.session_token,
+        created.room_name,
     )
 
     # Recompute remaining after increment
@@ -124,7 +124,10 @@ async def start_story(request: Request, language: str = Form(...), child_name: s
         {
             "request": request,
             "user": user,
-            "session_url": created.session_url,
+            "lk_token": created.token,
+            "lk_url": created.connection_url,
+            "room_name": created.room_name,
+            "captions_url": created.live_captions_url or "",
             "session_id": session_id,
             "child_name": clean_name,
             "language": language,
@@ -132,7 +135,6 @@ async def start_story(request: Request, language: str = Form(...), child_name: s
             "ttl_minutes": max(1, round(s.SESSION_TTL_SECONDS / 60)),
             "ttl_seconds": s.SESSION_TTL_SECONDS,
             "story": story,
-            "embed_mode": s.EMBED_MODE,
         },
     )
 

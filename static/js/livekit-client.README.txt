@@ -1,0 +1,6 @@
+livekit-client 2.21.0 (Apache-2.0) — UMD build, vendored deliberately.
+Source: https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.js
+
+Vendored rather than loaded from a CDN so a bedtime story never depends on
+a third-party host being up, and so the file can't change under us. To
+upgrade, re-download and bump the version here.
