@@ -182,15 +182,20 @@
   function attachHerVoice(track) {
     if (!audio) return;
     track.attach(audio);
-    // Autoplay may be refused until the page has been interacted with. The
-    // tap that started the story usually counts, but not always — so ask
-    // rather than leaving a silent room.
     var p = audio.play();
     if (p && p.catch) {
-      p.catch(function () {
-        if (tapWrap) tapWrap.hidden = false;
-      });
+      p.catch(function () { if (tapWrap) tapWrap.hidden = false; });
     }
+  }
+
+  // LiveKit keeps its own audio elements alongside ours, and browsers block
+  // all of it until a gesture unlocks playback. startAudio() is the documented
+  // way to do that — without it the track arrives and stays silent.
+  function unlockAudio() {
+    if (!room || typeof room.startAudio !== 'function') return;
+    return room.startAudio()
+      .then(function () { if (tapWrap) tapWrap.hidden = true; })
+      .catch(function () { if (tapWrap) tapWrap.hidden = false; });
   }
 
   // Some agents won't begin until they see an inbound audio track. This gives
@@ -231,7 +236,15 @@
     room = new LK.Room({ adaptiveStream: true, dynacast: true });
 
     room.on(LK.RoomEvent.TrackSubscribed, function (track) {
-      if (track.kind === LK.Track.Kind.Audio) attachHerVoice(track);
+      if (track.kind === LK.Track.Kind.Audio) {
+        attachHerVoice(track);
+        unlockAudio();
+      }
+    });
+
+    // The browser tells us when it has blocked, or released, playback.
+    room.on(LK.RoomEvent.AudioPlaybackStatusChanged, function () {
+      if (tapWrap) tapWrap.hidden = !!room.canPlaybackAudio;
     });
     // The agent leaving, or the room closing, is the story ending — this is
     // the signal we never had before, and it beats guessing from a timer.
@@ -243,6 +256,9 @@
         // Subscribing to her voice needs no microphone. Publishing one would
         // raise a permission prompt for a child who only listens — and would
         // feed whatever the room happens to say into the story.
+        // Unlock playback while the tap that started the story is still
+        // fresh — waiting until the track arrives can be a beat too late.
+        unlockAudio();
         if (childCanSpeak) {
           return room.localParticipant.setMicrophoneEnabled(true)
             .catch(function () { /* listening-only is still a bedtime story */ });
@@ -353,6 +369,8 @@
 
   if (tapBtn) {
     tapBtn.addEventListener('click', function () {
+      // A real gesture — the strongest chance the browser will allow sound.
+      unlockAudio();
       if (audio) audio.play().catch(function () {});
       if (tapWrap) tapWrap.hidden = true;
     });
