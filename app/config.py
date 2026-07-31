@@ -35,6 +35,12 @@ class Settings(BaseSettings):
     # microphone. Ignored when CHILD_CAN_SPEAK is on.
     PUBLISH_SILENT_TRACK: bool = False
 
+    # Per-call overrides are deep-merged over the agent's saved config. If a
+    # partial section ever replaced rather than merged, the agent would lose
+    # its persona and answer as a default assistant. Set false to send none
+    # of them and prove whether they are the cause.
+    SEND_MODIFY_AGENT: bool = True
+
     # Google OAuth
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: str = ""

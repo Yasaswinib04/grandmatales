@@ -141,10 +141,21 @@ def create_session(
         # Nothing should cut her off when no one is meant to be talking back.
         "welcome_interruptible": s.CHILD_CAN_SPEAK,
         "voice_speed": s.VOICE_SPEED,
-        "modify_agent": _modify_agent(
-            child_name, language, story_id, story_title, story_synopsis, s.SESSION_TTL_SECONDS
-        ),
     }
+    if s.SEND_MODIFY_AGENT:
+        payload["modify_agent"] = _modify_agent(
+            child_name, language, story_id, story_title, story_synopsis, s.SESSION_TTL_SECONDS
+        )
+
+    # Which agent, and what we asked of it. The answer to "why is she a
+    # customer service bot" is almost always one of these two lines.
+    log.info(
+        "vaani dispatch: agent_id=%s lang=%s greeting=%r modify_agent=%s",
+        agent_id,
+        language,
+        payload["welcome_message"][:40],
+        "yes" if s.SEND_MODIFY_AGENT else "no",
+    )
 
     url = s.VAANI_BASE_URL.rstrip("/") + _TRIGGER_PATH
     try:
@@ -174,8 +185,10 @@ def create_session(
         log.error("vaani webrtc response missing fields; keys=%s", sorted(data.keys()))
         raise VaaniFailure("Vaani response missing token/connection_url/room_name")
 
+    # agent_name is Vaani telling us which agent it actually dispatched. If
+    # this is not the Nannamma agent, nothing else is worth debugging.
     log.info(
-        "vaani webrtc session: room=%s agent=%s server=%s captions=%s",
+        "vaani webrtc session: room=%s dispatched_agent=%s server=%s captions=%s",
         room_name,
         data.get("agent_name"),
         connection_url,
