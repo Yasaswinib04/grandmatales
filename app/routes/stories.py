@@ -135,6 +135,8 @@ async def start_story(request: Request, language: str = Form(...), child_name: s
             "ttl_minutes": max(1, round(s.SESSION_TTL_SECONDS / 60)),
             "ttl_seconds": s.SESSION_TTL_SECONDS,
             "story": story,
+            # No wandering off mid-story — the only ways out are hers.
+            "hide_nav": True,
         },
     )
 

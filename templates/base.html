@@ -40,7 +40,12 @@
       {% if user and sessions_remaining is defined and sessions_remaining is not none %}
         <span class="chip">{{ sessions_remaining }} {{ "story" if sessions_remaining == 1 else "stories" }} left</span>
       {% endif %}
-      {% if user %}<a class="topbar-link" href="/logout">Leave</a>{% endif %}
+      {# The shelf is where her tales are kept — reachable from anywhere except
+         mid-story, where a stray tap shouldn't end the telling. #}
+      {% if user and not hide_nav %}
+        <a class="topbar-link" href="/shelf">Shelf</a>
+        <a class="topbar-link" href="/logout">Sign out</a>
+      {% endif %}
     </div>
   </header>
 

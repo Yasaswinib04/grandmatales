@@ -935,3 +935,48 @@ textarea.input { min-height: 92px; resize: vertical; padding-top: 14px; }
 .linkish:hover { color: var(--coral); }
 .night .linkish { color: rgba(255, 236, 220, .6); }
 .night .linkish:hover { color: var(--night-ink); }
+
+/* --- CTA clarity -------------------------------------------------------- */
+
+/* The one thing to do on a screen. Taller, with a little more presence than
+   whatever sits beside it. */
+.btn-lg {
+  height: 58px;
+  font-size: 16.5px;
+  font-weight: 700;
+}
+
+/* Primary buttons carry a lift so they read as raised, not painted on. */
+.btn-coral { box-shadow: 0 6px 18px rgba(236, 122, 111, .30); }
+.btn-amber { box-shadow: 0 6px 18px rgba(242, 169, 59, .28); }
+.btn-ink   { box-shadow: 0 6px 18px rgba(36, 31, 27, .18); }
+
+/* Quiet buttons are genuinely secondary — but must stay legible, which the
+   old near-transparent treatment on dark did not. */
+.btn-quiet { font-weight: 600; }
+.night .btn-quiet { color: rgba(255, 236, 220, .72); }
+.night .btn-quiet:hover { color: var(--night-ink); }
+
+/* the little play triangle on "Hear her voice first" */
+.play-tri {
+  width: 0; height: 0;
+  border-left: 8px solid currentColor;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+
+/* "Tell us something's wrong" is a real action, not decoration */
+.linkish {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
+/* The autoplay prompt sat over the footer buttons. Keep it in the flow of
+   the lamp instead, where it can't cover anything. */
+.tap-to-hear {
+  position: static;
+  display: flex;
+  justify-content: center;
+  padding: 0 4px;
+}

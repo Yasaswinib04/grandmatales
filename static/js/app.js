@@ -275,18 +275,10 @@
     }
   }
 
-  if (troubleBtn) {
-    troubleBtn.addEventListener('click', function () {
-      // Show the wobble first — a blip shouldn't take over the screen.
-      if (wobble && wobble.hidden) {
-        wobble.hidden = false;
-        wobble.classList.add('fade-in');
-        setTimeout(function () { if (wobble) wobble.hidden = true; }, 4000);
-        return;
-      }
-      toAsleep();
-    });
-  }
+  // Someone who says it's broken means it. Take them straight to the fix —
+  // the wobble is for blips we detect ourselves (agent_thinking), not for
+  // swallowing a deliberate click.
+  if (troubleBtn) troubleBtn.addEventListener('click', toAsleep);
 
   if (sleepBtn) sleepBtn.addEventListener('click', toGoodnight);
 

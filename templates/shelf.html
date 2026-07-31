@@ -64,8 +64,8 @@
          href="https://wa.me/?text={{ ('Nannamma told us “' ~ last_story.title ~ '” tonight. She left a note: “' ~ last_story.note ~ '” — ' ~ base_url ~ '/')|urlencode }}"
          target="_blank" rel="noopener">Share the note</a>
     {% endif %}
-    <a class="btn btn-ink" href="{{ '/' if sessions_remaining > 0 else '/waitlist' }}">
-      {% if sessions_remaining > 0 %}One more, please{% else %}Done{% endif %}
+    <a class="btn btn-ink btn-lg" href="{{ '/' if sessions_remaining > 0 else '/waitlist' }}">
+      {% if sessions_remaining > 0 %}One more, please{% else %}Get more stories{% endif %}
     </a>
   </div>
 

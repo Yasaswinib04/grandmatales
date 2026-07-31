@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 
@@ -9,6 +11,18 @@ from ..main_deps import templates
 
 router = APIRouter()
 
+_STATIC = Path(__file__).resolve().parent.parent.parent / "static"
+
+
+def _has_demo(language: str) -> bool:
+    """Is there actually a voice sample to play?
+
+    "Hear her voice first" is the last thing a parent does before signing in,
+    so an empty player that 404s is worse than no button at all. Offer it only
+    when the file is really there.
+    """
+    return (_STATIC / f"demo_{'telugu' if language == 'te' else 'english'}.mp3").is_file()
+
 
 @router.get("/", response_class=HTMLResponse)
 async def landing(request: Request):
@@ -17,7 +31,14 @@ async def landing(request: Request):
     if not user:
         return templates.TemplateResponse(
             "landing.html",
-            {"request": request, "user": None, "has_telugu": s.has_telugu, "has_english": s.has_english},
+            {
+                "request": request,
+                "user": None,
+                "has_telugu": s.has_telugu,
+                "has_english": s.has_english,
+                "demo_te": s.has_telugu and _has_demo("te"),
+                "demo_en": s.has_english and _has_demo("en"),
+            },
         )
     row = get_user(user["google_sub"])
     remaining = sessions_remaining(row)

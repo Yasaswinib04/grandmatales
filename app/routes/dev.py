@@ -62,5 +62,6 @@ async def dev_story(request: Request, story_id: str = "", secs: int = 0):
             "ttl_minutes": max(1, round(ttl / 60)),
             "ttl_seconds": ttl,
             "story": story,
+            "hide_nav": True,
         },
     )

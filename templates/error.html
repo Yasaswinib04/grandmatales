@@ -10,7 +10,7 @@
 
 <div class="middle center stack gap-26">
 
-  <div class="portrait portrait-md">NANNAMMA<br>asleep</div>
+  <div class="portrait portrait-md portrait-asleep">{% include "partials/portrait.svg" %}</div>
 
   <div class="stack gap-12 center">
     <h1 class="display display-md">Nannamma has dozed off mid-sentence.</h1>
@@ -19,9 +19,11 @@
     </p>
   </div>
 
+  {# "Goodnight" must not sign anyone out — that was a one-way door dressed
+     up as a soft option. Both paths keep the account. #}
   <div class="btn-row" style="align-self:stretch">
-    <a class="btn btn-amber" href="/">Wake her up</a>
-    <a class="btn btn-soft" href="/logout">Let her sleep — goodnight</a>
+    <a class="btn btn-amber btn-lg" href="/">Wake her up</a>
+    <a class="btn btn-quiet" href="/shelf">Let her sleep — see your shelf</a>
   </div>
 
   <p class="fineprint">

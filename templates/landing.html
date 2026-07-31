@@ -25,23 +25,25 @@
 
 <div class="stack gap-12" style="padding-bottom:8px">
 
-  <a class="btn btn-white" href="/auth/google">
+  <a class="btn btn-coral btn-lg" href="/auth/google">
     <span class="g-mark"></span>
     Continue with Google
   </a>
 
-  {% if has_telugu is not defined or has_telugu or has_english %}
+  {# Only offer the sample when a file is really there — a player that 404s
+     is worse than no button at all. #}
+  {% if demo_te or demo_en %}
     <button class="btn btn-soft" type="button" id="hearBtn" aria-expanded="false" aria-controls="hearPanel">
-      <span style="width:0;height:0;border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent"></span>
+      <span class="play-tri"></span>
       Hear her voice first
     </button>
 
     <div class="hear" id="hearPanel" hidden>
-      {% if has_telugu is not defined or has_telugu %}
+      {% if demo_te %}
         <div class="hear-row"><p class="eyebrow">Telugu</p></div>
         <audio controls preload="none" src="/static/demo_telugu.mp3"></audio>
       {% endif %}
-      {% if has_english is not defined or has_english %}
+      {% if demo_en %}
         <div class="hear-row" style="margin-top:12px"><p class="eyebrow">English</p></div>
         <audio controls preload="none" src="/static/demo_english.mp3"></audio>
       {% endif %}
@@ -49,7 +51,7 @@
   {% endif %}
 
   <p class="fineprint" style="text-align:center;margin-top:4px">
-    Two free stories with your account.<br>
+    <strong style="color:var(--ink-3)">Two free stories.</strong> No card, no fuss.<br>
     Nannamma chooses the tales — you just listen.
   </p>
 
