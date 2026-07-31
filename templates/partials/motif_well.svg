@@ -1,0 +1,20 @@
+{# The Well That Was Sold — a stone well, a bucket, water that isn't included. #}
+<svg class="illo illo-cover" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"
+     role="img" aria-label="A stone well with a bucket">
+  <circle cx="46" cy="34" r="24" fill="#fff" opacity=".28"/>
+  <!-- posts and roof -->
+  <path d="M66 60V34M134 60V34" stroke="#4F7A62" stroke-width="5" stroke-linecap="round"/>
+  <path d="M56 34h88l-44-18z" fill="#4F7A62" opacity=".8"/>
+  <!-- rope and bucket -->
+  <path d="M100 34v22" stroke="#4F7A62" stroke-width="2.5"/>
+  <path d="M92 56h16l-3 13H95z" fill="#B98B5E"/>
+  <!-- well mouth and stones -->
+  <ellipse cx="100" cy="92" rx="44" ry="12" fill="#5E8C72"/>
+  <ellipse cx="100" cy="92" rx="32" ry="7" fill="#2F4C3D"/>
+  <path d="M56 92v18a44 12 0 0 0 88 0V92z" fill="#4F7A62"/>
+  <g stroke="#3D6350" stroke-width="2" opacity=".55">
+    <path d="M74 96v18M100 100v16M126 96v18"/>
+  </g>
+  <!-- a glint of the water in question -->
+  <path d="M88 90q12 5 24 0" stroke="#9FD3E8" stroke-width="2.5" fill="none" opacity=".8"/>
+</svg>

@@ -35,9 +35,21 @@ def _get_client() -> VaaniClient:
     return _client
 
 
-def create_session(agent_id: str, child_name: str, language: str) -> CreatedSession:
+def create_session(
+    agent_id: str,
+    child_name: str,
+    language: str,
+    story_id: str | None = None,
+    story_title: str | None = None,
+) -> CreatedSession:
     s = get_settings()
     metadata = {"child_name": child_name, "language": language}
+    # The app picks tonight's tale so the reveal card can name it.
+    # The agent's prompt must read these keys and tell that story.
+    if story_id:
+        metadata["story_id"] = story_id
+    if story_title:
+        metadata["story_title"] = story_title
     try:
         resp = _get_client().sessions.create(
             agent_id=agent_id,

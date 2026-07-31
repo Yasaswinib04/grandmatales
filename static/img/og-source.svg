@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+  <!-- Authored square because qlmanage renders to a square canvas and would
+       otherwise crop the width. The OG card occupies y=285..915; crop that
+       band out afterwards for the 1200x630 result. -->
+  <defs>
+    <radialGradient id="lamp" cx="50%" cy="50%" r="52%">
+      <stop offset="0%" stop-color="#F2A93B" stop-opacity=".5"/>
+      <stop offset="100%" stop-color="#F2A93B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1C1720"/>
+      <stop offset="50%" stop-color="#2E2430"/>
+      <stop offset="100%" stop-color="#4A3A38"/>
+    </linearGradient>
+    <clipPath id="face"><circle cx="264" cy="600" r="112"/></clipPath>
+  </defs>
+
+  <rect width="1200" height="1200" fill="url(#sky)"/>
+  <ellipse cx="600" cy="575" rx="560" ry="330" fill="url(#lamp)"/>
+
+  <!-- moon -->
+  <circle cx="1046" cy="404" r="42" fill="#FFE9C9" opacity=".92"/>
+  <circle cx="1046" cy="404" r="74" fill="#FFD696" opacity=".13"/>
+
+  <!-- Nannamma -->
+  <circle cx="264" cy="600" r="118" fill="#F2A93B" opacity=".18"/>
+  <g clip-path="url(#face)">
+    <rect x="152" y="488" width="224" height="224" fill="#F8F2E8"/>
+    <path d="M152 712c0-52 42-84 112-84s112 32 112 84z" fill="#EC7A6F"/>
+    <path d="M264 628c-28 0-52 8-68 24 20 8 42 12 68 12s48-4 68-12c-16-16-40-24-68-24z" fill="#F2A93B" opacity=".55"/>
+    <path d="M240 600h48v34h-48z" fill="#E8B48D"/>
+    <ellipse cx="264" cy="557" rx="64" ry="72" fill="#F0C39C"/>
+    <path d="M200 549c0-44 28-74 64-74s64 30 64 74c0-17-11-28-25-33-11 8-24 11-39 11s-28-3-39-11c-14 5-25 16-25 33z" fill="#EFEAE4"/>
+    <circle cx="264" cy="467" r="25" fill="#EFEAE4"/>
+    <g fill="none" stroke="#8A7A66" stroke-width="5">
+      <circle cx="236" cy="555" r="22"/>
+      <circle cx="292" cy="555" r="22"/>
+      <path d="M258 555h12M214 549l-14-6M314 549l14-6"/>
+    </g>
+    <path d="M247 591q17 14 34 0" stroke="#B4776C" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="264" cy="506" r="7" fill="#EC7A6F"/>
+  </g>
+
+  <!-- words -->
+  <text x="446" y="537" font-family="Georgia,serif" font-size="82" font-weight="700" fill="#FFF3E6" letter-spacing="-2">Granny Tales</text>
+  <text x="450" y="600" font-family="Helvetica,Arial,sans-serif" font-size="32" fill="#FFD9B8">Kathalu by Nannamma</text>
+  <text x="450" y="668" font-family="Helvetica,Arial,sans-serif" font-size="29" fill="#FFF3E6" opacity=".75">Bedtime stories, told in a voice</text>
+  <text x="450" y="708" font-family="Helvetica,Arial,sans-serif" font-size="29" fill="#FFF3E6" opacity=".75">you'll want to keep.</text>
+
+  <!-- brand dots -->
+  <rect x="450" y="748" width="19" height="19" rx="6" fill="#F2A93B"/>
+  <rect x="479" y="748" width="19" height="19" rx="6" fill="#EC7A6F"/>
+  <rect x="508" y="748" width="19" height="19" rx="6" fill="#6FA987"/>
+  <rect x="537" y="748" width="19" height="19" rx="6" fill="#7E8CE0"/>
+  <text x="574" y="765" font-family="Helvetica,Arial,sans-serif" font-size="22" fill="#FFF3E6" opacity=".5">Telugu · 5 tales from Akbar's court</text>
+</svg>

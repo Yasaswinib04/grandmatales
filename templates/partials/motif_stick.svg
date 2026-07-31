@@ -1,0 +1,16 @@
+{# The Thief's Walking Stick — a row of sticks, one an inch longer. #}
+<svg class="illo illo-cover" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"
+     role="img" aria-label="A row of walking sticks, one longer than the rest">
+  <circle cx="158" cy="34" r="26" fill="#fff" opacity=".3"/>
+  <g stroke="#B4776C" stroke-width="6" stroke-linecap="round" opacity=".85">
+    <path d="M40 122V66"/>
+    <path d="M64 122V70"/>
+    <path d="M112 122V68"/>
+    <path d="M136 122V71"/>
+    <path d="M160 122V67"/>
+  </g>
+  <!-- the guilty one, an inch longer -->
+  <path d="M88 122V44" stroke="#8A4A3E" stroke-width="7" stroke-linecap="round"/>
+  <path d="M88 44q9-9 15 1" stroke="#8A4A3E" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M20 126h164" stroke="#B4776C" stroke-width="3" opacity=".45" stroke-linecap="round"/>
+</svg>

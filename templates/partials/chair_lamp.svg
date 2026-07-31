@@ -1,0 +1,22 @@
+{# She's pulling her chair closer — wooden chair, oil lamp, warm pool of light. #}
+<svg class="illo illo-chair" viewBox="0 0 120 120" role="img" aria-label="A wooden chair and a lamp">
+  <!-- pool of lamplight on the floor -->
+  <ellipse cx="60" cy="104" rx="44" ry="9" fill="#F2A93B" opacity=".22"/>
+  <!-- chair -->
+  <g stroke="#B98B5E" stroke-width="4" stroke-linecap="round" fill="none">
+    <path d="M34 96V54M62 96V54"/>
+    <path d="M32 54h32"/>
+    <path d="M34 44h28M34 34h28"/>
+    <path d="M34 30v26M62 30v26"/>
+    <path d="M36 96l-4 10M60 96l4 10"/>
+  </g>
+  <!-- cushion -->
+  <path d="M31 50h34a3 3 0 0 1 0 6H31a3 3 0 0 1 0-6z" fill="#EC7A6F" opacity=".8"/>
+  <!-- little table + lamp -->
+  <path d="M78 96V72" stroke="#B98B5E" stroke-width="4" stroke-linecap="round"/>
+  <path d="M70 72h18" stroke="#B98B5E" stroke-width="4" stroke-linecap="round"/>
+  <!-- lamp: bowl, wick, flame -->
+  <path d="M72 70q7 6 14 0z" fill="#C98F55"/>
+  <circle cx="79" cy="60" r="9" fill="#F2A93B" opacity=".35"/>
+  <path d="M79 52q4 5 0 9-4-4 0-9z" fill="#FFD9A0"/>
+</svg>

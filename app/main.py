@@ -37,6 +37,12 @@ def create_app() -> FastAPI:
     app.include_router(feedback.router)
     app.include_router(admin_routes.router)
 
+    if not s.is_prod:
+        from .routes import dev as dev_routes
+
+        app.include_router(dev_routes.router)
+        log.warning("dev routes mounted (/dev/login, /dev/story) — ENV is not prod")
+
     log.info("app started env=%s", s.ENV)
     return app
 

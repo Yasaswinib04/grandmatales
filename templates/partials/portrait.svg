@@ -1,0 +1,30 @@
+{# Nannamma — a grandmother in profile: bun, glasses, sari, a warm smile.
+   Deliberately simple shapes so she reads at 40px and at 156px. #}
+<svg class="illo illo-portrait" viewBox="0 0 120 120" role="img" aria-label="Nannamma">
+  <defs>
+    <clipPath id="pClip"><circle cx="60" cy="60" r="60"/></clipPath>
+  </defs>
+  <g clip-path="url(#pClip)">
+    <rect width="120" height="120" fill="#F8F2E8"/>
+    <circle cx="60" cy="52" r="40" fill="#FBEDE0" opacity=".7"/>
+    <!-- shoulders / sari -->
+    <path d="M12 120c0-26 21-42 48-42s48 16 48 42z" fill="#EC7A6F" opacity=".85"/>
+    <path d="M60 78c-14 0-26 4-34 12 10 4 21 6 34 6s24-2 34-6c-8-8-20-12-34-12z" fill="#F2A93B" opacity=".55"/>
+    <!-- neck -->
+    <path d="M52 68h16v14H52z" fill="#E8B48D"/>
+    <!-- face -->
+    <ellipse cx="60" cy="50" rx="23" ry="26" fill="#F0C39C"/>
+    <!-- silver hair + bun -->
+    <path d="M37 46c0-16 10-27 23-27s23 11 23 27c0-6-4-10-9-12-4 3-9 4-14 4s-10-1-14-4c-5 2-9 6-9 12z" fill="#EFEAE4"/>
+    <circle cx="60" cy="17" r="9" fill="#EFEAE4"/>
+    <!-- glasses -->
+    <g fill="none" stroke="#8A7A66" stroke-width="2">
+      <circle cx="50" cy="49" r="8"/>
+      <circle cx="70" cy="49" r="8"/>
+      <path d="M58 49h4M42 47l-5-2M78 47l5-2"/>
+    </g>
+    <!-- smile + bindi -->
+    <path d="M54 62q6 5 12 0" stroke="#B4776C" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="60" cy="31" r="2.4" fill="#EC7A6F"/>
+  </g>
+</svg>

@@ -67,6 +67,11 @@ def _connect() -> sqlite3.Connection:
 def init_db() -> None:
     with _connect() as conn:
         conn.executescript(SCHEMA)
+        # Migration: sessions.story_id records which tale she told, so
+        # "never the same one twice" can be enforced per user.
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(sessions)").fetchall()}
+        if "story_id" not in cols:
+            conn.execute("ALTER TABLE sessions ADD COLUMN story_id TEXT")
         conn.commit()
 
 
@@ -113,15 +118,31 @@ def today_spend_inr() -> float:
 
 
 def create_session_row(
-    google_sub: str, agent_id: str, child_name: str, language: str, session_token: Optional[str], est_cost_inr: float
+    google_sub: str,
+    agent_id: str,
+    child_name: str,
+    language: str,
+    session_token: Optional[str],
+    est_cost_inr: float,
+    story_id: Optional[str] = None,
 ) -> int:
     with get_conn() as conn:
         cur = conn.execute(
-            "INSERT INTO sessions (google_sub, agent_id, child_name, language, started_at, session_token, est_cost_inr) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (google_sub, agent_id, child_name, language, now_iso(), session_token, est_cost_inr),
+            "INSERT INTO sessions (google_sub, agent_id, child_name, language, started_at, session_token, est_cost_inr, story_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (google_sub, agent_id, child_name, language, now_iso(), session_token, est_cost_inr, story_id),
         )
         conn.execute("UPDATE users SET sessions_used = sessions_used + 1 WHERE google_sub=?", (google_sub,))
         return int(cur.lastrowid)
+
+
+def stories_heard(google_sub: str) -> list[str]:
+    """Story ids this user has already been told, oldest first."""
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT story_id FROM sessions WHERE google_sub=? AND story_id IS NOT NULL ORDER BY id",
+            (google_sub,),
+        ).fetchall()
+        return [r["story_id"] for r in rows]
 
 
 def insert_feedback(

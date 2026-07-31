@@ -1,0 +1,20 @@
+{# Birbal's Khichdi — a pot hung high above a small, distant fire. #}
+<svg class="illo illo-cover" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"
+     role="img" aria-label="A cooking pot hanging high above a distant fire">
+  <circle cx="42" cy="30" r="24" fill="#fff" opacity=".28"/>
+  <!-- the pole and string -->
+  <path d="M100 12v34" stroke="#B39A6C" stroke-width="3" stroke-linecap="round"/>
+  <path d="M62 12h76" stroke="#B39A6C" stroke-width="4" stroke-linecap="round"/>
+  <!-- the pot, hung far too high -->
+  <path d="M80 48h40l-5 26a16 16 0 0 1-30 0z" fill="#B08F3F"/>
+  <path d="M76 46h48" stroke="#8E7130" stroke-width="5" stroke-linecap="round"/>
+  <!-- steam -->
+  <g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55" fill="none">
+    <path d="M94 40q4-6 0-11"/>
+    <path d="M106 40q4-6 0-11"/>
+  </g>
+  <!-- the fire, absurdly far below -->
+  <path d="M92 128q8-11 0-19 12 5 8 19z" fill="#EC7A6F" opacity=".9"/>
+  <path d="M104 128q6-8 0-14 9 4 6 14z" fill="#F2A93B"/>
+  <path d="M74 130h52" stroke="#B39A6C" stroke-width="3" opacity=".5" stroke-linecap="round"/>
+</svg>

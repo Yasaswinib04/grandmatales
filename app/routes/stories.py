@@ -2,8 +2,9 @@ from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse
 
 from ..auth import current_user
+from ..catalog import choose_story
 from ..config import get_settings
-from ..db import create_session_row, get_user, today_spend_inr
+from ..db import create_session_row, get_user, stories_heard, today_spend_inr
 from ..main_deps import templates
 from ..util import choose_agent_id, get_logger, sanitize_child_name
 from ..vaani_client import OutOfCreditError, VaaniFailure, create_session
@@ -57,16 +58,26 @@ async def start_story(request: Request, language: str = Form(...), child_name: s
             status_code=500,
         )
 
+    # The app picks tonight's tale — never one she's told this child before.
+    story = choose_story(stories_heard(user["google_sub"]))
+
     log.info(
-        "starting session user=%s lang=%s agent=%s name=%r",
+        "starting session user=%s lang=%s agent=%s name=%r story=%s",
         user["google_sub"],
         language,
         agent_id,
         clean_name,
+        story["id"],
     )
 
     try:
-        created = create_session(agent_id=agent_id, child_name=clean_name, language=language)
+        created = create_session(
+            agent_id=agent_id,
+            child_name=clean_name,
+            language=language,
+            story_id=story["id"],
+            story_title=story["title"],
+        )
     except OutOfCreditError:
         return templates.TemplateResponse(
             "out_of_credit.html", {"request": request, "user": user}
@@ -89,6 +100,7 @@ async def start_story(request: Request, language: str = Form(...), child_name: s
         language=language,
         session_token=created.session_token,
         est_cost_inr=s.est_cost_per_session_inr,
+        story_id=story["id"],
     )
 
     log.info(
@@ -113,5 +125,8 @@ async def start_story(request: Request, language: str = Form(...), child_name: s
             "language": language,
             "sessions_remaining": remaining,
             "ttl_minutes": max(1, round(s.SESSION_TTL_SECONDS / 60)),
+            "ttl_seconds": s.SESSION_TTL_SECONDS,
+            "story": story,
+            "embed_mode": s.EMBED_MODE,
         },
     )

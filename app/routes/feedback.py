@@ -1,4 +1,5 @@
 from typing import Optional
+from urllib.parse import quote
 
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -80,6 +81,11 @@ async def submit_waitlist(
     )
     log.info("waitlist joined email=%s google_sub=%s", email, google_sub)
     position = waitlist_position(email.strip())
+    s = get_settings()
+    share_plain = (
+        "My mother tells Akbar–Birbal stories to my kids in Telugu, in her own "
+        f"voice. Meet Nannamma: {s.BASE_URL.rstrip('/')}/"
+    )
     return templates.TemplateResponse(
         "waitlist_thanks.html",
         {
@@ -88,6 +94,8 @@ async def submit_waitlist(
             "email": email,
             "queue_position": position or None,
             "queue_suffix": _ordinal_suffix(position),
+            "share_plain": share_plain,
+            "share_text": quote(share_plain),
         },
     )
 

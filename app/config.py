@@ -26,6 +26,11 @@ class Settings(BaseSettings):
     # Admin
     ADMIN_PASSWORD: str = "change-me"
 
+    # How Nannamma's live session is shown. "iframe" keeps her inside our
+    # lamp screen; "tab" opens the Vaani window separately (fallback if the
+    # embed refuses to load inside an iframe). Swappable via env, no deploy.
+    EMBED_MODE: str = "iframe"
+
     # App / deploy
     ENV: str = "dev"  # "dev" or "prod"
     BASE_URL: str = "http://localhost:8000"  # used to build OAuth redirect URIs on Render

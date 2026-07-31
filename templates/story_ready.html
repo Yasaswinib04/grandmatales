@@ -5,13 +5,15 @@
 
 <div id="storyFlow" class="flow"
      data-session-url="{{ session_url }}"
-     data-settle-ms="7000">
+     data-embed-mode="{{ embed_mode }}"
+     data-ttl-seconds="{{ ttl_seconds }}"
+     data-settle-ms="4200">
 
   <!-- ── 04 · She has chosen ─────────────────────────────────────────── -->
   <section class="stack gap-20 pt-20" id="stateReveal">
 
     <div style="display:flex;align-items:flex-start;gap:12px">
-      <div class="portrait portrait-sm"></div>
+      <div class="portrait portrait-sm">{% include "partials/portrait.svg" %}</div>
       <p class="she-says">
         “I've already picked one for tonight{% if child_name %}, {{ child_name }}{% endif %}.
         Don't argue with your grandmother.”
@@ -20,13 +22,15 @@
 
     <div class="middle">
       <div class="tale-card">
-        <div class="tale-cover"><p class="eyebrow">illustration · story cover</p></div>
+        <div class="tale-cover cover-{{ story.palette }}">
+          {% include "partials/motif_" + story.motif + ".svg" %}
+        </div>
         <div class="tale-body">
           <p class="eyebrow">Tonight's tale</p>
-          <h1 class="tale-title">She won't say which one.</h1>
-          <p class="lede">You'll know it when she starts. That's how she likes it.</p>
+          <h1 class="tale-title">{{ story.title }}</h1>
+          <p class="lede">{{ story.blurb }}</p>
           <div class="tale-meta">
-            <span class="tag tag-coral">about {{ ttl_minutes }} minutes</span>
+            <span class="tag tag-coral">{{ story.minutes }} minutes</span>
             <span class="tag tag-amber">{{ "Telugu" if language == "te" else "English" }}</span>
           </div>
         </div>
@@ -34,14 +38,26 @@
     </div>
 
     <div class="stack gap-10">
-      <a class="btn btn-coral" id="openStoryBtn"
-         href="{{ session_url }}" target="_blank" rel="noopener">
-        Tell me, Nannamma
-      </a>
+      {% if embed_mode == "tab" %}
+        <a class="btn btn-coral" id="openStoryBtn"
+           href="{{ session_url }}" target="_blank" rel="noopener">
+          Tell me, Nannamma
+        </a>
+        <p class="fineprint" style="text-align:center">
+          She opens in a new window — come back here when she's done.<br>
+          Talk to her. She loves when you ask questions.
+        </p>
+      {% else %}
+        <button class="btn btn-coral" id="openStoryBtn" type="button">
+          Tell me, Nannamma
+        </button>
+        <p class="fineprint" style="text-align:center">
+          Talk to her. She loves when you ask questions.
+          {% if language == "te" %}<br>Chat with her in Telugu.{% endif %}
+        </p>
+      {% endif %}
       <p class="fineprint" style="text-align:center">
-        She opens in a new window — come back here when she's done.<br>
-        Talk to her. She loves when you ask questions.
-        {% if language == "te" %}<br>Chat with her in Telugu.{% endif %}
+        She chooses the tale each night — never the same one twice.
       </p>
     </div>
 
@@ -49,14 +65,43 @@
 
   <!-- ── 05 · Settling in ────────────────────────────────────────────── -->
   <section class="middle center stack gap-26" id="stateSettling" hidden>
-    <div class="chair">illustration<br>WOODEN<br>CHAIR + LAMP</div>
+    <div class="chair">{% include "partials/chair_lamp.svg" %}</div>
     <div class="stack gap-10 center">
       <h2 class="display display-md" id="settleLine">Nannamma is pulling<br>her chair closer…</h2>
       <p class="lede" id="settleSub">She clears her throat. She always does.</p>
     </div>
     <div class="dots"><span></span><span></span><span></span></div>
-    <p class="fineprint">If her window didn't open,
-      <a href="{{ session_url }}" target="_blank" rel="noopener">tap here</a>.</p>
+    <p class="fineprint">Tonight: {{ story.title }}</p>
+  </section>
+
+  <!-- ── 06 · The story — the lamp ───────────────────────────────────── -->
+  <section class="lamp stack" id="stateStory" hidden>
+    <div class="glow glow-coral"></div>
+    <div class="glow glow-amber"></div>
+
+    <div class="center stack gap-6 lamp-head">
+      <p class="eyebrow">Now telling</p>
+      <h2 class="display display-md lamp-title">{{ story.title }}</h2>
+    </div>
+
+    <div class="lamp-stage">
+      <iframe id="vaaniFrame" class="vaani-frame" title="Nannamma"
+              allow="microphone; autoplay"
+              referrerpolicy="no-referrer"></iframe>
+    </div>
+
+    <div class="center stack gap-6">
+      <div class="story-progress"><i id="storyProgressFill"></i></div>
+      <p class="fineprint" id="storyTimeLeft">about {{ ttl_minutes }} minutes left</p>
+    </div>
+
+    <div class="stack gap-10 lamp-foot">
+      <button class="btn btn-quiet" id="endStoryBtn" type="button">Goodnight, Nannamma</button>
+      <p class="fineprint" style="text-align:center">
+        Can't hear her?
+        <a href="{{ session_url }}" target="_blank" rel="noopener">Open her window instead</a>.
+      </p>
+    </div>
   </section>
 
   <!-- ── 08 · Goodnight + the grown-up's bit ─────────────────────────── -->

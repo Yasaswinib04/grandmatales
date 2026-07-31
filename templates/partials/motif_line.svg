@@ -1,0 +1,20 @@
+{# The Line That Grew Shorter — one line, and a longer one drawn beside it. #}
+<svg class="illo illo-cover" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"
+     role="img" aria-label="A chalk line with a longer line drawn beside it">
+  <circle cx="156" cy="34" r="26" fill="#fff" opacity=".3"/>
+  <!-- the original line -->
+  <path d="M46 62h68" stroke="#8A4A3E" stroke-width="7" stroke-linecap="round"/>
+  <!-- the longer one drawn underneath, which shortens it without a touch -->
+  <path d="M46 98h108" stroke="#B4776C" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+  <!-- chalk dust -->
+  <g fill="#fff" opacity=".5">
+    <circle cx="120" cy="70" r="2"/>
+    <circle cx="132" cy="106" r="2.4"/>
+    <circle cx="60" cy="76" r="1.6"/>
+  </g>
+  <!-- a piece of chalk, mid-thought -->
+  <g transform="rotate(-24 166 116)">
+    <rect x="158" y="110" width="26" height="9" rx="4" fill="#F8F2E8"/>
+    <rect x="178" y="110" width="6" height="9" rx="3" fill="#E4D9C9"/>
+  </g>
+</svg>

@@ -23,14 +23,23 @@
 
   <div class="note-card" style="background:#fff;border-color:#DCE7E0">
     <p class="lede" style="color:#5F6F66">
-      Nannamma is learning Hindi, Tamil, Kannada and Marathi —
-      and we're working on giving her your own grandparent's voice.
+      Move up the queue — send a friend, and Nannamma counts it as a favour.
     </p>
   </div>
 
   <div class="btn-row" style="align-self:stretch">
-    <a class="btn btn-ink" href="/">Back to the beginning</a>
+    <a class="btn btn-coral" id="shareBtn"
+       href="https://wa.me/?text={{ share_text }}"
+       target="_blank" rel="noopener"
+       data-share-url="{{ base_url }}/"
+       data-share-text="{{ share_plain }}">Send it to a friend</a>
+    <a class="btn btn-quiet" href="/">Back to the beginning</a>
   </div>
+
+  <p class="fineprint" style="max-width:290px">
+    She's also learning Hindi, Tamil, Kannada and Marathi — and we're working on
+    giving her your own grandparent's voice.
+  </p>
 
 </div>
 
