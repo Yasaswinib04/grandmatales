@@ -153,11 +153,24 @@ def _col(row: Optional[sqlite3.Row], name: str, default: int = 0) -> int:
     return default if val is None else int(val)
 
 
+UNLIMITED = 999_999
+
+
 def sessions_remaining(row: Optional[sqlite3.Row]) -> int:
-    """Free allowance plus anything granted by hand, minus what's been used."""
+    """Free allowance plus anything granted by hand, minus what's been used.
+
+    Test accounts listed in UNLIMITED_EMAILS never run out. They are still
+    written to the sessions table, so their spend counts against the daily
+    cap — an exemption from the story limit, not from the money guard.
+    """
     s = get_settings()
     if row is None:
         return s.FREE_SESSIONS_PER_USER
+    try:
+        if s.is_unlimited(row["email"]):
+            return UNLIMITED
+    except (IndexError, KeyError):
+        pass
     allowance = s.FREE_SESSIONS_PER_USER + _col(row, "granted_sessions")
     return max(0, allowance - _col(row, "sessions_used"))
 

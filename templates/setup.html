@@ -103,7 +103,11 @@
       <div class="stack gap-10">
         <button class="btn btn-ink" type="submit" id="startBtn">Go and say hello</button>
         <p class="fineprint" style="text-align:center">
-          {{ sessions_remaining }} of {{ free_total }} free stories left.
+          {% if sessions_remaining >= UNLIMITED %}
+            Test account — unlimited stories.
+          {% else %}
+            {{ sessions_remaining }} of {{ free_total }} free stories left.
+          {% endif %}
           She chooses the tale — never the same one twice.
         </p>
       </div>

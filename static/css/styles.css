@@ -980,3 +980,6 @@ textarea.input { min-height: 92px; resize: vertical; padding-top: 14px; }
   justify-content: center;
   padding: 0 4px;
 }
+
+/* a test account should be unmistakable, so it's never confused for real usage */
+.chip-test { background: var(--tint-green); color: #4F7A62; }

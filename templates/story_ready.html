@@ -151,7 +151,9 @@
           {% if sessions_remaining > 0 %}She'll tell you one more, if you ask.{% endif %}
         </p>
         <span class="chip">
-          {% if sessions_remaining > 0 %}
+          {% if sessions_remaining >= UNLIMITED %}
+            Test account — unlimited stories
+          {% elif sessions_remaining > 0 %}
             {{ sessions_remaining }} {{ "story" if sessions_remaining == 1 else "stories" }} left in your account
           {% else %}
             That was your last free story

@@ -30,6 +30,10 @@ services:
         value: "2"
       - key: MAX_DAILY_CREDIT_INR
         value: "500"
+      # Your own account(s) — unlimited stories for testing on a real
+      # phone. Comma-separated. Still counts towards the daily cap.
+      - key: UNLIMITED_EMAILS
+        sync: false
       # Set these in the Render dashboard (sync: false → not committed):
       - key: VAANI_API_KEY
         sync: false

@@ -14,7 +14,9 @@
       She's read your note — or she would, if she could read.
       It goes to us, and it's the reason she gets better.
     </p>
-    {% if sessions_remaining > 0 %}
+    {% if sessions_remaining >= UNLIMITED %}
+      <span class="chip">Test account — unlimited stories</span>
+    {% elif sessions_remaining > 0 %}
       <span class="chip">
         {{ sessions_remaining }} {{ "story" if sessions_remaining == 1 else "stories" }} left in your account
       </span>

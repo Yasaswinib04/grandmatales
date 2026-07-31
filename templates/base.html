@@ -38,7 +38,11 @@
     </a>
     <div class="topbar-right">
       {% if user and sessions_remaining is defined and sessions_remaining is not none %}
-        <span class="chip">{{ sessions_remaining }} {{ "story" if sessions_remaining == 1 else "stories" }} left</span>
+        {% if sessions_remaining >= UNLIMITED %}
+          <span class="chip chip-test">Test account</span>
+        {% else %}
+          <span class="chip">{{ sessions_remaining }} {{ "story" if sessions_remaining == 1 else "stories" }} left</span>
+        {% endif %}
       {% endif %}
       {# The shelf is where her tales are kept — reachable from anywhere except
          mid-story, where a stray tap shouldn't end the telling. #}

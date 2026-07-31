@@ -27,6 +27,12 @@ class Settings(BaseSettings):
     FREE_SESSIONS_PER_USER: int = 2
     MAX_DAILY_CREDIT_INR: float = 500.0
 
+    # Accounts that never run out of stories — your own, for testing on a real
+    # phone against the real deployment. Comma-separated, case-insensitive.
+    # These still count towards the daily spend cap, so a stuck test loop can
+    # still only cost you MAX_DAILY_CREDIT_INR.
+    UNLIMITED_EMAILS: str = ""
+
     # Admin
     ADMIN_PASSWORD: str = "change-me"
 
@@ -42,6 +48,13 @@ class Settings(BaseSettings):
     @property
     def is_prod(self) -> bool:
         return self.ENV.lower() == "prod"
+
+    @property
+    def unlimited_emails(self) -> set[str]:
+        return {e.strip().lower() for e in self.UNLIMITED_EMAILS.split(",") if e.strip()}
+
+    def is_unlimited(self, email: str | None) -> bool:
+        return bool(email) and email.strip().lower() in self.unlimited_emails
 
     @property
     def est_cost_per_session_inr(self) -> float:
