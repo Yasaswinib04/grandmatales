@@ -17,11 +17,12 @@
         she'll never have to stop choosing.
       </p>
     </div>
-    <form method="post" action="/waitlist" class="stack gap-12">
-      <input class="input" type="email" name="email" required
-             value="{{ user.email }}" placeholder="amma@email.com" autocomplete="email">
-      <button class="btn btn-coral" type="submit">Join the waitlist</button>
-    </form>
+    <div class="stack gap-10">
+      <a class="btn btn-coral" href="/waitlist">Join the waitlist</a>
+      <p class="fineprint" style="text-align:center">
+        She's still learning new tongues, and new tales.
+      </p>
+    </div>
   </div>
 
 {% else %}

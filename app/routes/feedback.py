@@ -13,6 +13,18 @@ router = APIRouter()
 log = get_logger()
 
 
+@router.get("/waitlist", response_class=HTMLResponse)
+async def waitlist_page(request: Request):
+    """The full waitlist page, so every 'join the list' path collects the
+    willingness-to-pay answers rather than an email on its own."""
+    user = current_user(request)
+    if not user:
+        return RedirectResponse(url="/", status_code=302)
+    return templates.TemplateResponse(
+        "waitlist.html", {"request": request, "user": user, "email": user["email"]}
+    )
+
+
 @router.post("/feedback", response_class=HTMLResponse)
 async def submit_feedback(
     request: Request,
