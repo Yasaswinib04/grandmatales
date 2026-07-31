@@ -71,6 +71,7 @@ def _modify_agent(
     language: str,
     story_id: Optional[str],
     story_title: Optional[str],
+    story_synopsis: Optional[str],
     ttl_seconds: int,
 ) -> dict[str, Any]:
     """Per-session overrides, deep-merged over the agent's saved config.
@@ -83,11 +84,23 @@ def _modify_agent(
     server should be the one that ends the call, so she can be told to finish
     before it does.
     """
-    meta: dict[str, str] = {"child_name": child_name, "language": language}
+    meta: dict[str, str] = {
+        "child_name": child_name,
+        "language": language,
+        # The prompt addresses her as {{grandma_name}} — without it she is
+        # introduced by an empty string.
+        "grandma_name": "Nannamma",
+    }
     if story_id:
         meta["story_id"] = story_id
     if story_title:
         meta["story_title"] = story_title
+    # The tale itself travels with the call. The agent prompt then only has to
+    # say "tell {{story_title}}, whose plot is {{story_synopsis}}" instead of
+    # carrying all five stories — which is what made it hit its length limit
+    # and get cut off mid-sentence.
+    if story_synopsis:
+        meta["story_synopsis"] = story_synopsis
 
     return {
         "persona": {"metadata": meta},
@@ -110,6 +123,7 @@ def create_session(
     language: str,
     story_id: str | None = None,
     story_title: str | None = None,
+    story_synopsis: str | None = None,
 ) -> CreatedSession:
     s = get_settings()
     payload: dict[str, Any] = {
@@ -122,7 +136,7 @@ def create_session(
         "welcome_interruptible": True,
         "voice_speed": s.VOICE_SPEED,
         "modify_agent": _modify_agent(
-            child_name, language, story_id, story_title, s.SESSION_TTL_SECONDS
+            child_name, language, story_id, story_title, story_synopsis, s.SESSION_TTL_SECONDS
         ),
     }
 

@@ -83,6 +83,7 @@ async def start_story(request: Request, language: str = Form(...), child_name: s
             language=language,
             story_id=story["id"],
             story_title=story["title"],
+            story_synopsis=story.get("synopsis"),
         )
     except OutOfCreditError:
         return templates.TemplateResponse(
