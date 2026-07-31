@@ -15,7 +15,7 @@ STORIES = [
         "id": "thiefs-stick",
         "title": "The Thief's Walking Stick",
         "blurb": "One stick grew an inch overnight. Guess whose.",
-        "minutes": 6,
+        "minutes": 5,
         "palette": "coral",  # cover art tint
         "motif": "stick",
         "synopsis": (
@@ -34,7 +34,7 @@ STORIES = [
         "id": "birbals-khichdi",
         "title": "Birbal's Khichdi",
         "blurb": "A pot of rice, a fire kept far, far away.",
-        "minutes": 5,
+        "minutes": 4,
         "palette": "amber",
         "motif": "pot",
         "synopsis": (
@@ -56,7 +56,7 @@ STORIES = [
         "id": "counting-crows",
         "title": "Counting the Crows",
         "blurb": "The king wanted a number. Birbal gave him one.",
-        "minutes": 5,
+        "minutes": 4,
         "palette": "indigo",
         "motif": "crow",
         "synopsis": (
@@ -76,7 +76,7 @@ STORIES = [
         "id": "well-and-water",
         "title": "The Well That Was Sold",
         "blurb": "The farmer bought the well — but not, it seems, the water.",
-        "minutes": 6,
+        "minutes": 5,
         "palette": "green",
         "motif": "well",
         "synopsis": (
@@ -95,7 +95,7 @@ STORIES = [
         "id": "shorter-line",
         "title": "The Line That Grew Shorter",
         "blurb": "Make this line shorter — without touching it.",
-        "minutes": 5,
+        "minutes": 4,
         "palette": "coral",
         "motif": "line",
         "synopsis": (

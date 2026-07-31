@@ -19,57 +19,27 @@ rules, none of the cloned voice, none of the persona is live.
 
 **Nothing else on this list matters until this is done.**
 
-## 2. Raise `max_tokens` — she cannot physically tell a story
+## 2. Raise `max_tokens` to its maximum — 2000
 
 ```json
 "brain.llm.primary": { "model": "gemini-3.5-flash", "max_tokens": 200 }
 "brain.llm.fallback": { "model": "gpt-5.2",         "max_tokens": 500 }
 ```
 
-200 tokens is roughly 150 words — well under a minute of speech.
+200 tokens is roughly 150 words — well under a minute of speech. **Set both
+to 2000**, which is as high as the portal allows.
 
-**Set both to 4000.** Not 2000: the whole story is generated as a single
-response, a six-minute tale runs to about 800 words, and Telugu script costs
-roughly 3–4 tokens per word where English costs about 1.3. That is ~2800
-tokens before any margin.
+That ceiling then sets the story length, not the other way round. Telugu
+costs roughly 3.5 tokens a word, so 2000 tokens is about 570 words — five
+minutes — and you do not want to sit at the very edge of it. The prompt in
+`AGENT_PROMPT.txt` asks for **about 450 words, roughly four minutes**, which
+lands near 1,600 tokens and leaves a fifth of the budget spare.
+
+The story catalogue has been retimed to match, so the card never promises
+six minutes of a tale she has only four minutes of room for.
 
 `max_tokens` is a *ceiling, not a target* — it does not make her talk longer
-or leave a pause at the end. It only stops her being cut off. She finishes
-when the story finishes.
-
-## 2b. Make her end the call herself, so there is no pause
-
-Once she has said goodnight the agent has nothing left to do, and with no
-microphone no one will ever speak to it. Left alone it would sit there until
-the app's own countdown gave up — a long silence with the lamp still lit.
-
-Your config already has the escape:
-
-```json
-"end_call": {
-  "enabled": true,
-  "end_call_phrase": "మిగతా కథలు తర్వాత చెప్తా చిన్నా. వెళ్ళొస్తా",
-  "hangup_timeout": null
-}
-```
-
-Vaani hangs up when she speaks that phrase. That sends `call_ended` down the
-live-captions websocket, and **the app already listens for it** — the
-goodnight screen appears the instant she stops.
-
-So end the prompt by requiring that exact line, **word for word**. A
-paraphrase will not match, and the call will hang instead:
-
-```
-After the moral, say a soft goodnight to {{child_name}}. Then close with
-exactly this line, word for word, and say nothing at all afterwards:
-
-  మిగతా కథలు తర్వాత చెప్తా చిన్నా. వెళ్ళొస్తా
-```
-
-If you ever reword the closing line, change it in **both** places — the
-prompt and `end_call_phrase` — or the hangup stops working and every story
-ends in a wait.
+or leave a pause at the end. It only stops her being cut off.
 
 ## 3. The system prompt is truncated
 
