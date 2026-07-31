@@ -31,6 +31,56 @@
   </div>
 
   <div class="stack gap-10">
+    <h2 class="display display-md">Give someone more stories</h2>
+
+    {% if granted %}
+      <p class="lede" style="color:var(--green)">Done — added stories to <strong>{{ granted }}</strong>.</p>
+    {% endif %}
+    {% if missing %}
+      <p class="lede" style="color:var(--coral)">
+        No account for <strong>{{ missing }}</strong>. They must sign in with Google
+        once before you can top them up.
+      </p>
+    {% endif %}
+
+    <form method="post" action="/admin/grant" class="grant-form">
+      <input class="input" type="email" name="email" required
+             placeholder="amma@email.com" autocomplete="off">
+      <input class="input grant-count" type="number" name="count" value="5" min="1" max="100">
+      <button class="btn btn-ink" type="submit">Add stories</button>
+    </form>
+    <p class="fineprint">
+      Credits attach to a Google account. After a payment, add the pack here and
+      tell them it's ready.
+    </p>
+  </div>
+
+  <div class="stack gap-10">
+    <h2 class="display display-md">Accounts</h2>
+    {% if users %}
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr><th>Joined</th><th>Email</th><th>Told</th><th>Left</th></tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+              <tr>
+                <td class="muted">{{ u.created_at[:10] }}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.used }}</td>
+                <td>{{ u.remaining }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="lede">No accounts yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="stack gap-10">
     <h2 class="display display-md">Recent feedback</h2>
     {% if recent_feedback %}
       <div class="tbl-wrap">

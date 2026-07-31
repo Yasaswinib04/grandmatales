@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Your shelf · Granny Tales{% endblock %}
+{% block ogtitle %}The tales Nannamma chose for us{% endblock %}
+{% block ogdesc %}Bedtime stories in a grandmother's voice, in Telugu.{% endblock %}
+
+{% block orbs %}
+  <div class="orb orb-amber" style="top:-90px;right:-70px;width:230px;height:230px"></div>
+{% endblock %}
+
+{% block content %}
+
+<div class="stack gap-20 pt-20">
+
+  <div class="stack gap-6">
+    <h1 class="display display-lg">Your shelf</h1>
+    <p class="lede">
+      {% if told %}
+        The {{ "one she chose" if told|length == 1 else "ones she chose" }} for you, kept.
+        She remembers them too.
+      {% else %}
+        Nothing on it yet. She'll choose your first tale tonight.
+      {% endif %}
+    </p>
+  </div>
+
+  {% if told %}
+    <div class="shelf-grid">
+      {% for s in told %}
+        <div class="shelf-item">
+          <div class="shelf-cover cover-{{ s.palette }}">
+            {% include "partials/motif_" + s.motif + ".svg" %}
+          </div>
+          <div class="shelf-title">{{ s.title }}</div>
+          <div class="shelf-meta">
+            {% if loop.first %}Her first pick{% else %}Her {{ loop.index }}{{ "nd" if loop.index == 2 else "rd" if loop.index == 3 else "th" }} pick{% endif %}
+            · {{ s.minutes }} min
+          </div>
+        </div>
+      {% endfor %}
+
+      <div class="shelf-item">
+        <a class="shelf-cover shelf-empty" href="{{ '/' if sessions_remaining > 0 else '/waitlist' }}">＋</a>
+        <div class="shelf-title shelf-muted">
+          {% if sessions_remaining > 0 %}
+            One more waiting
+          {% else %}
+            More tales with the full version
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if last_story and last_story.note %}
+      <div class="note-card stack gap-10">
+        <p class="eyebrow" style="color:#C09E96">She left you a note</p>
+        <p class="she-says" style="font-size:18px">“{{ last_story.note }}”</p>
+      </div>
+    {% endif %}
+  {% endif %}
+
+  <div class="btn-row">
+    {% if told and last_story %}
+      <a class="btn btn-soft" id="shareNoteBtn"
+         href="https://wa.me/?text={{ ('Nannamma told us “' ~ last_story.title ~ '” tonight. She left a note: “' ~ last_story.note ~ '” — ' ~ base_url ~ '/')|urlencode }}"
+         target="_blank" rel="noopener">Share the note</a>
+    {% endif %}
+    <a class="btn btn-ink" href="{{ '/' if sessions_remaining > 0 else '/waitlist' }}">
+      {% if sessions_remaining > 0 %}One more, please{% else %}Done{% endif %}
+    </a>
+  </div>
+
+</div>
+
+{% endblock %}

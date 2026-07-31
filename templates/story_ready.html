@@ -6,6 +6,7 @@
 <div id="storyFlow" class="flow"
      data-session-url="{{ session_url }}"
      data-embed-mode="{{ embed_mode }}"
+     data-session-id="{{ session_id }}"
      data-ttl-seconds="{{ ttl_seconds }}"
      data-settle-ms="4200">
 
@@ -95,13 +96,49 @@
       <p class="fineprint" id="storyTimeLeft">about {{ ttl_minutes }} minutes left</p>
     </div>
 
+    <!-- 1i · a wobble, not a failure — she loses her thread, doesn't crash -->
+    <div class="wobble" id="storyWobble" hidden>
+      <span class="dots dots-sm"><span></span><span></span><span></span></span>
+      <span>Wait, wait — where was I?</span>
+    </div>
+
     <div class="stack gap-10 lamp-foot">
       <button class="btn btn-quiet" id="endStoryBtn" type="button">Goodnight, Nannamma</button>
       <p class="fineprint" style="text-align:center">
         Can't hear her?
-        <a href="{{ session_url }}" target="_blank" rel="noopener">Open her window instead</a>.
+        <button class="linkish" id="troubleBtn" type="button">Something's wrong</button>
       </p>
     </div>
+  </section>
+
+  <!-- ── 07 · She dozed off ──────────────────────────────────────────── -->
+  <section class="middle center stack gap-26" id="stateAsleep" hidden>
+    <div class="glow glow-indigo"></div>
+
+    <div class="portrait portrait-md portrait-asleep">{% include "partials/portrait.svg" %}</div>
+
+    <div class="stack gap-12 center">
+      <h2 class="display display-md">Nannamma has dozed off<br>mid-sentence.</h2>
+      <p class="lede" style="max-width:280px">
+        It happens to the best storytellers. Shall we wake her gently?
+      </p>
+    </div>
+
+    <div class="stack gap-10" style="align-self:stretch">
+      <a class="btn btn-amber" href="/">Wake her up</a>
+      <button class="btn btn-quiet" id="letHerSleepBtn" type="button">
+        Let her sleep — goodnight
+      </button>
+    </div>
+
+    <p class="fineprint" style="text-align:center" id="refundNote">
+      She'll start again from the beginning.<br>
+      This won't count against your stories.
+    </p>
+
+    <p class="fineprint" style="text-align:center">
+      <a href="{{ session_url }}" target="_blank" rel="noopener">Open her window instead</a>
+    </p>
   </section>
 
   <!-- ── 08 · Goodnight + the grown-up's bit ─────────────────────────── -->
@@ -131,6 +168,7 @@
       {% else %}
         <a class="btn btn-cream btn-white" href="/waitlist">Join her waitlist</a>
       {% endif %}
+      <a class="btn btn-quiet" href="/shelf">See your shelf</a>
     </div>
 
     <form method="post" action="/feedback" class="grownup stack gap-20">

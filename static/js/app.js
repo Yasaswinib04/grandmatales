@@ -44,6 +44,12 @@
   var frame     = document.getElementById('vaaniFrame');
   var fill      = document.getElementById('storyProgressFill');
   var timeLeft  = document.getElementById('storyTimeLeft');
+  var asleep    = document.getElementById('stateAsleep');
+  var wobble    = document.getElementById('storyWobble');
+  var troubleBtn = document.getElementById('troubleBtn');
+  var sleepBtn  = document.getElementById('letHerSleepBtn');
+  var refundNote = document.getElementById('refundNote');
+  var sessionId = flow.getAttribute('data-session-id');
   if (!reveal || !settling || !goodnight || !openBtn) return;
 
   var sessionUrl = flow.getAttribute('data-session-url');
@@ -62,7 +68,7 @@
   var settleTimer = null;
   var tickTimer = null;
 
-  var states = [reveal, settling, story, goodnight].filter(Boolean);
+  var states = [reveal, settling, story, goodnight, asleep].filter(Boolean);
 
   function show(section, pageClass) {
     states.forEach(function (s) { s.hidden = s !== section; });
@@ -144,4 +150,55 @@
   });
 
   if (endBtn) endBtn.addEventListener('click', toGoodnight);
+
+  /* ── trouble: a wobble first, then she's dozed off ─────────────────── */
+
+  // Two free stories is all anyone gets, so a session that broke must not
+  // spend one. Ask the server for the credit back; the copy on screen only
+  // promises it once the server has agreed.
+  function askForRefund() {
+    if (!sessionId) return;
+    var body = new FormData();
+    body.append('session_id', sessionId);
+    fetch('/story-broke', { method: 'POST', body: body, credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (refundNote && d && d.ok && !d.refunded) {
+          // Already refunded once — don't promise it twice.
+          refundNote.innerHTML = 'She’ll start again from the beginning.';
+        }
+      })
+      .catch(function () {
+        if (refundNote) {
+          refundNote.innerHTML = 'She’ll start again from the beginning.<br>' +
+            'If this cost you a story, write to us and we’ll put it back.';
+        }
+      });
+  }
+
+  function toAsleep() {
+    stopTimers();
+    if (frame) frame.removeAttribute('src');
+    if (asleep) {
+      askForRefund();
+      show(asleep, 'night');
+    } else {
+      toGoodnight();
+    }
+  }
+
+  if (troubleBtn) {
+    troubleBtn.addEventListener('click', function () {
+      // Show the wobble first — a blip shouldn't take over the screen.
+      if (wobble && wobble.hidden) {
+        wobble.hidden = false;
+        wobble.classList.add('fade-in');
+        setTimeout(function () { if (wobble) wobble.hidden = true; }, 4000);
+        return;
+      }
+      toAsleep();
+    });
+  }
+
+  if (sleepBtn) sleepBtn.addEventListener('click', toGoodnight);
 })();

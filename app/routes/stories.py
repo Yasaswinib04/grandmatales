@@ -1,10 +1,17 @@
 from fastapi import APIRouter, Form, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from ..auth import current_user
 from ..catalog import choose_story
 from ..config import get_settings
-from ..db import create_session_row, get_user, stories_heard, today_spend_inr
+from ..db import (
+    create_session_row,
+    get_user,
+    refund_session,
+    sessions_remaining,
+    stories_heard,
+    today_spend_inr,
+)
 from ..main_deps import templates
 from ..util import choose_agent_id, get_logger, sanitize_child_name
 from ..vaani_client import OutOfCreditError, VaaniFailure, create_session
@@ -27,8 +34,7 @@ async def start_story(request: Request, language: str = Form(...), child_name: s
         language = "en"
 
     row = get_user(user["google_sub"])
-    sessions_used = row["sessions_used"] if row else 0
-    if sessions_used >= s.FREE_SESSIONS_PER_USER:
+    if sessions_remaining(row) <= 0:
         return templates.TemplateResponse(
             "waitlist.html",
             {"request": request, "user": user, "email": user["email"]},
@@ -111,8 +117,7 @@ async def start_story(request: Request, language: str = Form(...), child_name: s
     )
 
     # Recompute remaining after increment
-    user_row = get_user(user["google_sub"])
-    remaining = max(0, s.FREE_SESSIONS_PER_USER - (user_row["sessions_used"] if user_row else 0))
+    remaining = sessions_remaining(get_user(user["google_sub"]))
 
     return templates.TemplateResponse(
         "story_ready.html",
@@ -130,3 +135,25 @@ async def start_story(request: Request, language: str = Form(...), child_name: s
             "embed_mode": s.EMBED_MODE,
         },
     )
+
+
+@router.post("/story-broke")
+async def story_broke(request: Request, session_id: int = Form(...)):
+    """She dozed off — hand the credit back.
+
+    Two free stories is all anyone gets, so a session that never told its tale
+    must not spend one. Refunds once per session, only for its owner.
+    """
+    user = current_user(request)
+    if not user:
+        return JSONResponse({"ok": False}, status_code=401)
+
+    refunded = refund_session(user["google_sub"], session_id)
+    log.info(
+        "story-broke session=%s user=%s refunded=%s",
+        session_id,
+        user["google_sub"],
+        refunded,
+    )
+    remaining = sessions_remaining(get_user(user["google_sub"]))
+    return JSONResponse({"ok": True, "refunded": refunded, "remaining": remaining})

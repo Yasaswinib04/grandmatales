@@ -71,7 +71,30 @@ def create_session(
     if not session_url:
         log.error("vaani response missing session_url: %r", resp)
         raise VaaniFailure("session_url missing in Vaani response")
+    _log_url_shape(session_url)
     return CreatedSession(session_url=session_url, session_token=session_token)
+
+
+def _log_url_shape(url: str) -> None:
+    """Log the shape of session_url — host, path prefix, whether it carries a
+    query or fragment — so integration problems are diagnosable. Never logs the
+    URL itself: it embeds a JWT that would then sit in plaintext in the logs.
+    """
+    try:
+        from urllib.parse import urlsplit
+
+        u = urlsplit(url)
+        head = u.path.rsplit("/", 1)[0] or "/"
+        log.info(
+            "vaani session_url shape: host=%s path=%s/<%d chars> query=%s fragment=%s",
+            u.netloc,
+            head,
+            len(u.path.rsplit("/", 1)[-1]),
+            "yes" if u.query else "no",
+            "yes" if u.fragment else "no",
+        )
+    except Exception:
+        pass
 
 
 def _extract(resp, key: str, required: bool = True) -> Optional[str]:

@@ -72,6 +72,13 @@ def init_db() -> None:
         cols = {r["name"] for r in conn.execute("PRAGMA table_info(sessions)").fetchall()}
         if "story_id" not in cols:
             conn.execute("ALTER TABLE sessions ADD COLUMN story_id TEXT")
+        # A session that broke must never cost the child a story.
+        if "refunded" not in cols:
+            conn.execute("ALTER TABLE sessions ADD COLUMN refunded INTEGER NOT NULL DEFAULT 0")
+        # Credits granted by hand (a paid pack, an apology, a friend of the family).
+        ucols = {r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
+        if "granted_sessions" not in ucols:
+            conn.execute("ALTER TABLE users ADD COLUMN granted_sessions INTEGER NOT NULL DEFAULT 0")
         conn.commit()
 
 
@@ -135,11 +142,74 @@ def create_session_row(
         return int(cur.lastrowid)
 
 
+def _col(row: Optional[sqlite3.Row], name: str, default: int = 0) -> int:
+    """Read a column that may predate a migration on an old row."""
+    if row is None:
+        return default
+    try:
+        val = row[name]
+    except (IndexError, KeyError):
+        return default
+    return default if val is None else int(val)
+
+
+def sessions_remaining(row: Optional[sqlite3.Row]) -> int:
+    """Free allowance plus anything granted by hand, minus what's been used."""
+    s = get_settings()
+    if row is None:
+        return s.FREE_SESSIONS_PER_USER
+    allowance = s.FREE_SESSIONS_PER_USER + _col(row, "granted_sessions")
+    return max(0, allowance - _col(row, "sessions_used"))
+
+
+def grant_sessions(email: str, count: int) -> Optional[str]:
+    """Give this account `count` more stories. Returns the email on success,
+    None if no such user. Idempotency is the caller's problem — granting twice
+    grants twice, which is what "add 5 more" should do."""
+    with get_conn() as conn:
+        row = conn.execute("SELECT google_sub FROM users WHERE lower(email)=lower(?)", (email.strip(),)).fetchone()
+        if not row:
+            return None
+        conn.execute(
+            "UPDATE users SET granted_sessions = granted_sessions + ? WHERE google_sub=?",
+            (count, row["google_sub"]),
+        )
+        return email.strip()
+
+
+def refund_session(google_sub: str, session_id: int) -> bool:
+    """Hand back the credit for a session that broke. Only ever once per
+    session, and only for the user's own session."""
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT id, refunded FROM sessions WHERE id=? AND google_sub=?",
+            (session_id, google_sub),
+        ).fetchone()
+        if not row or _col(row, "refunded"):
+            return False
+        conn.execute("UPDATE sessions SET refunded=1 WHERE id=?", (session_id,))
+        conn.execute(
+            "UPDATE users SET sessions_used = MAX(0, sessions_used - 1) WHERE google_sub=?",
+            (google_sub,),
+        )
+        return True
+
+
+def recent_users(limit: int = 50) -> list[sqlite3.Row]:
+    with get_conn() as conn:
+        return conn.execute(
+            "SELECT * FROM users ORDER BY created_at DESC LIMIT ?", (limit,)
+        ).fetchall()
+
+
 def stories_heard(google_sub: str) -> list[str]:
-    """Story ids this user has already been told, oldest first."""
+    """Story ids this user has actually been told, oldest first. A refunded
+    session is one that broke — she never got to tell it, so it doesn't count
+    and she may choose it again."""
     with get_conn() as conn:
         rows = conn.execute(
-            "SELECT story_id FROM sessions WHERE google_sub=? AND story_id IS NOT NULL ORDER BY id",
+            "SELECT story_id FROM sessions WHERE google_sub=? AND story_id IS NOT NULL "
+            "AND refunded=0 ORDER BY id",
             (google_sub,),
         ).fetchall()
         return [r["story_id"] for r in rows]

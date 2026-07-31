@@ -18,6 +18,8 @@ STORIES = [
         "minutes": 6,
         "palette": "coral",  # cover art tint
         "motif": "stick",
+        "note": "You asked me why the thief cut his stick. Because a guilty man "
+                "always does something. Ask me again tomorrow — I have a better answer.",
     },
     {
         "id": "birbals-khichdi",
@@ -26,6 +28,8 @@ STORIES = [
         "minutes": 5,
         "palette": "amber",
         "motif": "pot",
+        "note": "You wanted to know if the khichdi ever cooked. It did — the next "
+                "day, on a proper fire, and Birbal ate every bit of it.",
     },
     {
         "id": "counting-crows",
@@ -34,6 +38,8 @@ STORIES = [
         "minutes": 5,
         "palette": "indigo",
         "motif": "crow",
+        "note": "You didn't believe the number. Neither did the king. That was "
+                "rather the point, my dear.",
     },
     {
         "id": "well-and-water",
@@ -42,6 +48,8 @@ STORIES = [
         "minutes": 6,
         "palette": "green",
         "motif": "well",
+        "note": "You said it wasn't fair. You were right — and so was Birbal. "
+                "Both can be true at once. Remember that one.",
     },
     {
         "id": "shorter-line",
@@ -50,6 +58,8 @@ STORIES = [
         "minutes": 5,
         "palette": "coral",
         "motif": "line",
+        "note": "You tried to rub out the line, didn't you? Everyone does. Draw a "
+                "longer one beside it — that's the whole trick.",
     },
 ]
 
