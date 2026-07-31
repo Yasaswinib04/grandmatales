@@ -9,6 +9,7 @@ from ..db import (
     get_user,
     refund_session,
     sessions_remaining,
+    set_outcome,
     stories_heard,
     today_spend_inr,
 )
@@ -138,29 +139,52 @@ async def start_story(request: Request, language: str = Form(...), child_name: s
             "story": story,
             "child_can_speak": s.CHILD_CAN_SPEAK,
             "silent_track": s.PUBLISH_SILENT_TRACK,
+            "end_phrase": s.END_CALL_PHRASE,
             # No wandering off mid-story — the only ways out are hers.
             "hide_nav": True,
         },
     )
 
 
-@router.post("/story-broke")
-async def story_broke(request: Request, session_id: int = Form(...)):
-    """She dozed off — hand the credit back.
+@router.post("/story-outcome")
+async def story_outcome(
+    request: Request,
+    session_id: int = Form(...),
+    outcome: str = Form("reported"),
+):
+    """Record how a story ended, and hand the credit back if it didn't.
 
-    Two free stories is all anyone gets, so a session that never told its tale
-    must not spend one. Refunds once per session, only for its owner.
+    `complete`   — she said her closing line; the tale was told.
+    `unfinished` — the session ended without it. Truncated by the token
+                   ceiling, cut off by the duration cap, or dropped.
+    `reported`   — the grown-up pressed "something's wrong".
+
+    Two free stories is all anyone gets, so anything but `complete` is
+    refunded. Refunds are once per session and owner-checked, so replaying
+    this cannot mint credit.
     """
     user = current_user(request)
     if not user:
         return JSONResponse({"ok": False}, status_code=401)
 
-    refunded = refund_session(user["google_sub"], session_id)
-    log.info(
-        "story-broke session=%s user=%s refunded=%s",
-        session_id,
-        user["google_sub"],
-        refunded,
-    )
+    if outcome not in ("complete", "unfinished", "reported"):
+        outcome = "reported"
+
+    set_outcome(user["google_sub"], session_id, outcome)
+    refunded = False
+    if outcome != "complete":
+        refunded = refund_session(user["google_sub"], session_id)
+        # Loud enough to find in the logs — this is the line that says a
+        # child was left without an ending.
+        log.warning(
+            "story did not finish: session=%s user=%s outcome=%s refunded=%s",
+            session_id,
+            user["google_sub"],
+            outcome,
+            refunded,
+        )
+    else:
+        log.info("story complete: session=%s user=%s", session_id, user["google_sub"])
+
     remaining = sessions_remaining(get_user(user["google_sub"]))
     return JSONResponse({"ok": True, "refunded": refunded, "remaining": remaining})

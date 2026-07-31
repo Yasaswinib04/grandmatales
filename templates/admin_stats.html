@@ -31,6 +31,58 @@
   </div>
 
   <div class="stack gap-10">
+    <h2 class="display display-md">Did the stories finish?</h2>
+    <p class="lede">
+      A story counts as finished only when she said her closing line. Anything
+      else means a child didn't get an ending — those are refunded automatically.
+    </p>
+
+    <div class="stats-grid" style="margin-top:0">
+      <div class="stat">
+        <div class="stat-num">{{ finish_rate if finish_rate is not none else "—" }}{% if finish_rate is not none %}%{% endif %}</div>
+        <div class="stat-label">Finished properly</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">{{ stories_finished }}</div>
+        <div class="stat-label">Complete</div>
+      </div>
+      <div class="stat{% if stories_unfinished %} stat-warn{% endif %}">
+        <div class="stat-num">{{ stories_unfinished }}</div>
+        <div class="stat-label">Cut short</div>
+      </div>
+      <div class="stat{% if stories_reported %} stat-warn{% endif %}">
+        <div class="stat-num">{{ stories_reported }}</div>
+        <div class="stat-label">Reported broken</div>
+      </div>
+    </div>
+
+    {% if recent_unfinished %}
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr><th>When</th><th>Who</th><th>Tale</th><th>How it ended</th></tr>
+          </thead>
+          <tbody>
+            {% for s in recent_unfinished %}
+              <tr>
+                <td class="muted">{{ s.started_at[:16]|replace("T", " ") }}</td>
+                <td>{{ s.email or "—" }}</td>
+                <td>{{ s.story_id or "—" }}</td>
+                <td>{{ "cut short" if s.outcome == "unfinished" else "reported broken" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="fineprint">
+        Several cut short in a row usually means the token ceiling is too low
+        or the closing line in the prompt no longer matches the agent's
+        end-call phrase.
+      </p>
+    {% endif %}
+  </div>
+
+  <div class="stack gap-10">
     <h2 class="display display-md">Give someone more stories</h2>
 
     {% if granted %}

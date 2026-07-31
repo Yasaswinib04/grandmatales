@@ -75,6 +75,11 @@ def init_db() -> None:
         # A session that broke must never cost the child a story.
         if "refunded" not in cols:
             conn.execute("ALTER TABLE sessions ADD COLUMN refunded INTEGER NOT NULL DEFAULT 0")
+        # How the story actually ended: 'complete' when she said her closing
+        # line, 'unfinished' when she stopped without it, 'reported' when the
+        # grown-up told us it was broken. NULL means we never heard back.
+        if "outcome" not in cols:
+            conn.execute("ALTER TABLE sessions ADD COLUMN outcome TEXT")
         # Credits granted by hand (a paid pack, an apology, a friend of the family).
         ucols = {r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
         if "granted_sessions" not in ucols:
@@ -190,6 +195,23 @@ def grant_sessions(email: str, count: int) -> Optional[str]:
         return email.strip()
 
 
+def set_outcome(google_sub: str, session_id: int, outcome: str) -> bool:
+    """Record how a story ended. Only ever tightens: a session already marked
+    unfinished is not talked back into being complete by a late event."""
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT outcome FROM sessions WHERE id=? AND google_sub=?",
+            (session_id, google_sub),
+        ).fetchone()
+        if not row:
+            return False
+        current = row["outcome"] if "outcome" in row.keys() else None
+        if current in ("unfinished", "reported"):
+            return False
+        conn.execute("UPDATE sessions SET outcome=? WHERE id=?", (outcome, session_id))
+        return True
+
+
 def refund_session(google_sub: str, session_id: int) -> bool:
     """Hand back the credit for a session that broke. Only ever once per
     session, and only for the user's own session."""
@@ -280,6 +302,24 @@ def admin_stats() -> dict:
             "SELECT COALESCE(SUM(est_cost_inr), 0.0) AS s FROM sessions WHERE substr(started_at, 1, 10) = strftime('%Y-%m-%d', 'now')"
         ).fetchone()["s"]
         total_users = conn.execute("SELECT COUNT(*) AS c FROM users").fetchone()["c"]
+        # How stories actually ended. 'unfinished' is the one that matters:
+        # a child who didn't get an ending.
+        outcomes = {
+            r["k"]: r["c"]
+            for r in conn.execute(
+                "SELECT COALESCE(outcome, 'unknown') AS k, COUNT(*) AS c "
+                "FROM sessions GROUP BY k"
+            ).fetchall()
+        }
+        told = sum(outcomes.values())
+        finished = outcomes.get("complete", 0)
+        unfinished = outcomes.get("unfinished", 0)
+        reported = outcomes.get("reported", 0)
+        recent_unfinished = conn.execute(
+            "SELECT s.id, s.started_at, s.story_id, s.outcome, u.email "
+            "FROM sessions s LEFT JOIN users u ON u.google_sub = s.google_sub "
+            "WHERE s.outcome IN ('unfinished','reported') ORDER BY s.id DESC LIMIT 20"
+        ).fetchall()
         waitlist_count = conn.execute("SELECT COUNT(*) AS c FROM waitlist").fetchone()["c"]
         recent_feedback = conn.execute(
             "SELECT f.*, u.email FROM feedback f LEFT JOIN users u ON u.google_sub = f.google_sub ORDER BY f.id DESC LIMIT 50"
@@ -290,4 +330,10 @@ def admin_stats() -> dict:
             "total_users": total_users,
             "waitlist_count": waitlist_count,
             "recent_feedback": recent_feedback,
+            "stories_told": told,
+            "stories_finished": finished,
+            "stories_unfinished": unfinished,
+            "stories_reported": reported,
+            "finish_rate": round(100.0 * finished / told) if told else None,
+            "recent_unfinished": recent_unfinished,
         }

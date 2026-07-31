@@ -61,12 +61,21 @@
   var captionsUrl = flow.getAttribute('data-captions-url');
   var childCanSpeak = flow.getAttribute('data-child-can-speak') === '1';
   var silentTrack   = flow.getAttribute('data-silent-track') === '1';
+  var endPhrase     = flow.getAttribute('data-end-phrase') || '';
   var ttlSeconds  = parseInt(flow.getAttribute('data-ttl-seconds'), 10) || 400;
 
   var room = null;
   var captionSocket = null;
   var audioCtx = null;
   var ended = false;
+  var saidGoodnight = false;   // did we hear her closing line?
+
+  // Compare on letters alone. Punctuation and spacing drift between what the
+  // prompt asks for and what the transcriber writes down; the words don't.
+  function bare(s) {
+    return (s || '').replace(/[\s.,!?;:'"“”‘’…\-—]/g, '');
+  }
+  var endNeedle = bare(endPhrase);
 
   // Latency is always an action — she is never "loading", she is doing
   // something physical. Three beats on rotation so a long wait keeps moving.
@@ -111,7 +120,19 @@
     ended = true;
     stopTimers();
     leaveRoom();
+    reportOutcome('complete');
     show(goodnight, 'night night-warm');
+  }
+
+  // The session is over. Whether that was an ending or an interruption is
+  // decided by one thing: did she get to say her closing line?
+  function storyStopped() {
+    if (ended) return;
+    if (saidGoodnight || !endNeedle) {
+      toGoodnight();          // she finished, or we have no line to look for
+    } else {
+      toAsleep('unfinished'); // cut short — refund it and never say why
+    }
   }
 
   /* ── the lamp: count the tale down, then say goodnight ─────────────── */
@@ -134,7 +155,7 @@
 
       // The session dies at the TTL; move to goodnight ourselves a moment
       // later so the screen never sits on a dead frame.
-      if (elapsed >= ttlSeconds + 3) toGoodnight();
+      if (elapsed >= ttlSeconds + 3) storyStopped();
     }, 1000);
   }
 
@@ -203,7 +224,7 @@
   function connectRoom() {
     if (!window.LivekitClient || !lkToken || !lkUrl) {
       // No client, no credentials — she can't speak. Say so in her voice.
-      toAsleep();
+      toAsleep('unfinished');
       return Promise.resolve();
     }
     var LK = window.LivekitClient;
@@ -214,8 +235,8 @@
     });
     // The agent leaving, or the room closing, is the story ending — this is
     // the signal we never had before, and it beats guessing from a timer.
-    room.on(LK.RoomEvent.ParticipantDisconnected, function () { toGoodnight(); });
-    room.on(LK.RoomEvent.Disconnected, function () { toGoodnight(); });
+    room.on(LK.RoomEvent.ParticipantDisconnected, function () { storyStopped(); });
+    room.on(LK.RoomEvent.Disconnected, function () { storyStopped(); });
 
     return room.connect(lkUrl, lkToken)
       .then(function () {
@@ -228,7 +249,7 @@
         }
         if (silentTrack) return publishSilence(LK);
       })
-      .catch(function () { toAsleep(); });
+      .catch(function () { toAsleep('unfinished'); });
   }
 
   /* ── live captions: real events instead of a blind countdown ───────── */
@@ -244,7 +265,7 @@
       var msg;
       try { msg = JSON.parse(ev.data); } catch (e) { return; }
 
-      if (msg.type === 'call_ended') { toGoodnight(); return; }
+      if (msg.type === 'call_ended') { storyStopped(); return; }
 
       if (msg.type === 'agent_thinking' && wobble) {
         wobble.hidden = false;
@@ -253,11 +274,18 @@
       }
 
       // Read-along: show only her finished lines, never the child's.
-      if (msg.type === 'transcript' && caption && msg.segment) {
+      if (msg.type === 'transcript' && msg.segment) {
         var seg = msg.segment;
-        if (seg.speaker === 'agent' && seg.is_final && seg.text) {
-          caption.textContent = '“' + seg.text + '”';
-          caption.hidden = false;
+        if (seg.speaker === 'agent' && seg.text) {
+          // Her closing line is how we know the tale was actually told —
+          // not cut off by the token ceiling or the duration cap.
+          if (endNeedle && bare(seg.text).indexOf(endNeedle) !== -1) {
+            saidGoodnight = true;
+          }
+          if (caption && seg.is_final) {
+            caption.textContent = '“' + seg.text + '”';
+            caption.hidden = false;
+          }
         }
       }
     };
@@ -278,43 +306,48 @@
   // Two free stories is all anyone gets, so a session that broke must not
   // spend one. Ask the server for the credit back; the copy on screen only
   // promises it once the server has agreed.
-  function askForRefund() {
+  function reportOutcome(outcome) {
     if (!sessionId) return;
     var body = new FormData();
     body.append('session_id', sessionId);
-    fetch('/story-broke', { method: 'POST', body: body, credentials: 'same-origin' })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (refundNote && d && d.ok && !d.refunded) {
-          // Already refunded once — don't promise it twice.
-          refundNote.innerHTML = 'She’ll start again from the beginning.';
-        }
-      })
-      .catch(function () {
-        if (refundNote) {
-          refundNote.innerHTML = 'She’ll start again from the beginning.<br>' +
-            'If this cost you a story, write to us and we’ll put it back.';
-        }
-      });
+    body.append('outcome', outcome);
+    return fetch('/story-outcome', { method: 'POST', body: body, credentials: 'same-origin' });
   }
 
-  function toAsleep() {
+  // She never says "the model ran out of tokens". She dozed off.
+  function toAsleep(outcome) {
     if (ended) return;
     ended = true;
     stopTimers();
     leaveRoom();
     if (asleep) {
-      askForRefund();
+      var p = reportOutcome(outcome || 'reported');
+      // The screen promises the credit back. Only keep that promise once the
+      // server has actually agreed to it.
+      if (p) {
+        p.then(function (r) { return r.json(); })
+         .then(function (d) {
+           if (refundNote && d && d.ok && !d.refunded) {
+             refundNote.innerHTML = 'She’ll start again from the beginning.';
+           }
+         })
+         .catch(function () {
+           if (refundNote) {
+             refundNote.innerHTML = 'She’ll start again from the beginning.<br>' +
+               'If this cost you a story, write to us and we’ll put it back.';
+           }
+         });
+      }
       show(asleep, 'night');
     } else {
-      toGoodnight();
+      show(goodnight, 'night night-warm');
     }
   }
 
   // Someone who says it's broken means it. Take them straight to the fix —
   // the wobble is for blips we detect ourselves (agent_thinking), not for
   // swallowing a deliberate click.
-  if (troubleBtn) troubleBtn.addEventListener('click', toAsleep);
+  if (troubleBtn) troubleBtn.addEventListener('click', function () { toAsleep('reported'); });
 
   if (sleepBtn) sleepBtn.addEventListener('click', toGoodnight);
 
