@@ -109,9 +109,14 @@ def _modify_agent(
                 # Minutes, per Vaani's docs. Round up so the server cap never
                 # lands before our own countdown does.
                 "call_settings": {"max_call_duration": max(1, -(-ttl_seconds // 60))},
-                # A child going quiet is the story working, not a dead call.
-                # Don't let her hang up on a sleeping listener.
-                "idle_conversation_settings": {"idle_call_hangup_timeout": 120},
+                # A child going quiet is the story working, not a dead call —
+                # and with no microphone the child is silent throughout, so
+                # any idle hang-up would end every story early.
+                "idle_conversation_settings": {
+                    "idle_call_hangup_timeout": max(60, ttl_seconds),
+                    "end_conversation_on_idle": False,
+                    "pulse_check": False,
+                },
             }
         },
     }
@@ -133,7 +138,8 @@ def create_session(
         "primary_language": language,
         "secondary_language": "en",
         "welcome_message": _greeting(child_name, language),
-        "welcome_interruptible": True,
+        # Nothing should cut her off when no one is meant to be talking back.
+        "welcome_interruptible": s.CHILD_CAN_SPEAK,
         "voice_speed": s.VOICE_SPEED,
         "modify_agent": _modify_agent(
             child_name, language, story_id, story_title, story_synopsis, s.SESSION_TTL_SECONDS

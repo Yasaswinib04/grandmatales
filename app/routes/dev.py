@@ -62,6 +62,7 @@ async def dev_story(request: Request, story_id: str = "", secs: int = 0):
             "ttl_minutes": max(1, round(ttl / 60)),
             "ttl_seconds": ttl,
             "story": story,
+            "child_can_speak": s.CHILD_CAN_SPEAK,
             "hide_nav": True,
         },
     )

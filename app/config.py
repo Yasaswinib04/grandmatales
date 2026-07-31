@@ -17,6 +17,12 @@ class Settings(BaseSettings):
     # Grandmothers are never in a rush. 0.6–1.4 per Vaani; slightly under 1.
     VOICE_SPEED: float = 0.95
 
+    # A bedtime story is told, not discussed. With this off the browser never
+    # opens the microphone: no permission prompt, and no chance of the room's
+    # own noise being transcribed and answered as if the child had spoken.
+    # Turn it on only if the agent's prompt is rewritten for back-and-forth.
+    CHILD_CAN_SPEAK: bool = False
+
     # Google OAuth
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: str = ""

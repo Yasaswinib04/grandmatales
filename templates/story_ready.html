@@ -7,6 +7,7 @@
      data-lk-token="{{ lk_token }}"
      data-lk-url="{{ lk_url }}"
      data-captions-url="{{ captions_url }}"
+     data-child-can-speak="{{ '1' if child_can_speak else '0' }}"
      data-session-id="{{ session_id }}"
      data-ttl-seconds="{{ ttl_seconds }}"
      data-settle-ms="4200">
@@ -44,8 +45,12 @@
         Tell me, Nannamma
       </button>
       <p class="fineprint" style="text-align:center">
-        Talk to her. She loves when you ask questions.
-        {% if language == "te" %}<br>Chat with her in Telugu.{% endif %}
+        {% if child_can_speak %}
+          Talk to her. She loves when you ask questions.
+        {% else %}
+          Lie down and listen — she tells it all the way through.
+        {% endif %}
+        {% if language == "te" %}<br>She tells it in Telugu.{% endif %}
       </p>
       <p class="fineprint" style="text-align:center">
         She chooses the tale each night — never the same one twice.

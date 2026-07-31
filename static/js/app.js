@@ -59,6 +59,7 @@
   var lkToken     = flow.getAttribute('data-lk-token');
   var lkUrl       = flow.getAttribute('data-lk-url');
   var captionsUrl = flow.getAttribute('data-captions-url');
+  var childCanSpeak = flow.getAttribute('data-child-can-speak') === '1';
   var ttlSeconds  = parseInt(flow.getAttribute('data-ttl-seconds'), 10) || 400;
 
   var room = null;
@@ -187,8 +188,10 @@
 
     return room.connect(lkUrl, lkToken)
       .then(function () {
-        // She needs to hear the child for the story to be a conversation.
-        // If the mic is refused she can still tell it — so don't fail here.
+        // Subscribing to her voice needs no microphone. Publishing one would
+        // raise a permission prompt for a child who only listens — and would
+        // feed whatever the room happens to say into the story.
+        if (!childCanSpeak) return;
         return room.localParticipant.setMicrophoneEnabled(true)
           .catch(function () { /* listening-only is still a bedtime story */ });
       })
