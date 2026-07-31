@@ -63,6 +63,7 @@ async def dev_story(request: Request, story_id: str = "", secs: int = 0):
             "ttl_seconds": ttl,
             "story": story,
             "child_can_speak": s.CHILD_CAN_SPEAK,
+            "silent_track": s.PUBLISH_SILENT_TRACK,
             "hide_nav": True,
         },
     )

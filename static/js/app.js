@@ -60,10 +60,12 @@
   var lkUrl       = flow.getAttribute('data-lk-url');
   var captionsUrl = flow.getAttribute('data-captions-url');
   var childCanSpeak = flow.getAttribute('data-child-can-speak') === '1';
+  var silentTrack   = flow.getAttribute('data-silent-track') === '1';
   var ttlSeconds  = parseInt(flow.getAttribute('data-ttl-seconds'), 10) || 400;
 
   var room = null;
   var captionSocket = null;
+  var audioCtx = null;
   var ended = false;
 
   // Latency is always an action — she is never "loading", she is doing
@@ -100,6 +102,7 @@
     // Her voice must never outlive the screen.
     if (captionSocket) { try { captionSocket.close(); } catch (e) {} captionSocket = null; }
     if (room) { try { room.disconnect(); } catch (e) {} room = null; }
+    if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
     if (audio) { try { audio.pause(); audio.srcObject = null; } catch (e) {} }
   }
 
@@ -169,6 +172,34 @@
     }
   }
 
+  // Some agents won't begin until they see an inbound audio track. This gives
+  // them one that carries digital silence — synthesised in the page, so no
+  // microphone is opened and no permission is ever requested. The oscillator
+  // runs through a gain of zero: the graph stays alive, the samples are all
+  // zero, and there is nothing for speech detection to latch onto.
+  function publishSilence(LK) {
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx || !room) return;
+      audioCtx = new Ctx();
+      // Started from the child's own tap, so this is allowed to resume.
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+      var osc  = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      var dest = audioCtx.createMediaStreamDestination();
+      gain.gain.value = 0;
+      osc.connect(gain);
+      gain.connect(dest);
+      osc.start();
+      var mst = dest.stream.getAudioTracks()[0];
+      if (!mst) return;
+      return room.localParticipant.publishTrack(new LK.LocalAudioTrack(mst))
+        .catch(function () { /* she can still tell it unheard */ });
+    } catch (e) {
+      // Never let the fallback be the reason there's no story.
+    }
+  }
+
   function connectRoom() {
     if (!window.LivekitClient || !lkToken || !lkUrl) {
       // No client, no credentials — she can't speak. Say so in her voice.
@@ -191,9 +222,11 @@
         // Subscribing to her voice needs no microphone. Publishing one would
         // raise a permission prompt for a child who only listens — and would
         // feed whatever the room happens to say into the story.
-        if (!childCanSpeak) return;
-        return room.localParticipant.setMicrophoneEnabled(true)
-          .catch(function () { /* listening-only is still a bedtime story */ });
+        if (childCanSpeak) {
+          return room.localParticipant.setMicrophoneEnabled(true)
+            .catch(function () { /* listening-only is still a bedtime story */ });
+        }
+        if (silentTrack) return publishSilence(LK);
       })
       .catch(function () { toAsleep(); });
   }

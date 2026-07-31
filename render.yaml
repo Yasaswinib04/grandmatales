@@ -34,6 +34,10 @@ services:
       # phone. Comma-separated. Still counts towards the daily cap.
       - key: UNLIMITED_EMAILS
         sync: false
+      # Set to true only if she greets and then stalls: publishes a
+      # silent audio track for agents that wait for one. Still no mic.
+      - key: PUBLISH_SILENT_TRACK
+        value: "false"
       # Set these in the Render dashboard (sync: false → not committed):
       - key: VAANI_API_KEY
         sync: false

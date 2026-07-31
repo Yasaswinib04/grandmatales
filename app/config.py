@@ -23,6 +23,12 @@ class Settings(BaseSettings):
     # Turn it on only if the agent's prompt is rewritten for back-and-forth.
     CHILD_CAN_SPEAK: bool = False
 
+    # Fallback for an agent that won't start talking until it sees an inbound
+    # audio track. Publishes a track carrying digital silence: the agent gets
+    # its participant, hears nothing, and the browser still never asks for a
+    # microphone. Ignored when CHILD_CAN_SPEAK is on.
+    PUBLISH_SILENT_TRACK: bool = False
+
     # Google OAuth
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: str = ""

@@ -137,6 +137,7 @@ async def start_story(request: Request, language: str = Form(...), child_name: s
             "ttl_seconds": s.SESSION_TTL_SECONDS,
             "story": story,
             "child_can_speak": s.CHILD_CAN_SPEAK,
+            "silent_track": s.PUBLISH_SILENT_TRACK,
             # No wandering off mid-story — the only ways out are hers.
             "hide_nav": True,
         },
