@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Audio check · Granny Tales{% endblock %}
+
+{% block content %}
+<div class="stack gap-20 pt-20" id="audioCheck"
+     data-lk-token="{{ lk_token }}"
+     data-lk-url="{{ lk_url }}"
+     data-captions-url="{{ captions_url }}"
+     data-silent-track="{{ '1' if silent_track else '0' }}">
+
+  <div class="stack gap-6">
+    <p class="eyebrow">Diagnostics</p>
+    <h1 class="display display-lg">Can we hear her?</h1>
+    <p class="lede">
+      A real session is running. Each step below turns green as it succeeds —
+      the first red one is the problem.
+    </p>
+  </div>
+
+  <ol class="checks" id="checkList">
+    <li data-step="lib">LiveKit library loaded</li>
+    <li data-step="creds">Session credentials received</li>
+    <li data-step="connect">Connected to the room</li>
+    <li data-step="agent">Nannamma joined the room</li>
+    <li data-step="track">Her audio track arrived</li>
+    <li data-step="playback">Browser allowed playback</li>
+    <li data-step="sound">Sound is actually flowing</li>
+  </ol>
+
+  <div class="note-card" id="verdict" hidden>
+    <p class="she-says" id="verdictText" style="font-size:17px"></p>
+  </div>
+
+  <div class="stack gap-10">
+    <button class="btn btn-coral btn-lg" id="unlockBtn" type="button">
+      Tap here if it asks for a tap
+    </button>
+    <a class="btn btn-quiet" href="/admin/stats">Back to admin</a>
+  </div>
+
+  <details class="stack gap-6">
+    <summary class="fineprint">Technical detail</summary>
+    <pre class="debug-dump" id="dump"></pre>
+  </details>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/livekit-client.umd.js"></script>
+<script src="/static/js/audio-check.js"></script>
+{% endblock %}

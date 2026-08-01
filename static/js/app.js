@@ -63,12 +63,15 @@
   var silentTrack   = flow.getAttribute('data-silent-track') === '1';
   var endPhrase     = flow.getAttribute('data-end-phrase') || '';
   var ttlSeconds  = parseInt(flow.getAttribute('data-ttl-seconds'), 10) || 400;
+  var quietSeconds = parseInt(flow.getAttribute('data-quiet-seconds'), 10) || 12;
 
   var room = null;
   var captionSocket = null;
   var audioCtx = null;
   var ended = false;
-  var saidGoodnight = false;   // did we hear her closing line?
+  var saidGoodnight = false;   // did we hear her closing line, if there is one?
+  var spokeAt = 0;             // when she was last heard saying anything
+  var quietTimer = null;
 
   // Compare on letters alone. Punctuation and spacing drift between what the
   // prompt asks for and what the transcriber writes down; the words don't.
@@ -105,6 +108,7 @@
     clearInterval(beatTimer);
     clearTimeout(settleTimer);
     clearInterval(tickTimer);
+    clearInterval(quietTimer);
   }
 
   function leaveRoom() {
@@ -124,20 +128,36 @@
     show(goodnight, 'night night-warm');
   }
 
-  // The session is over. Whether that was an ending or an interruption is
-  // decided by one thing: did she get to say her closing line?
+  // The session is over. It counts as told if she actually said something —
+  // and, when a closing line is configured, if she reached it.
   function storyStopped() {
     if (ended) return;
-    if (saidGoodnight || !endNeedle) {
-      toGoodnight();          // she finished, or we have no line to look for
+    var reachedEnd = endNeedle ? saidGoodnight : spokeAt > 0;
+    if (reachedEnd) {
+      toGoodnight();
     } else {
-      toAsleep('unfinished'); // cut short — refund it and never say why
+      toAsleep('unfinished'); // she never got going — refund, and never say why
     }
+  }
+
+  // She stops when the tale is done, not when a clock says so. Once she has
+  // been quiet for a while the story is over: move on, and leave the room so
+  // nobody is billed for silence.
+  function watchForQuiet() {
+    clearInterval(quietTimer);
+    quietTimer = setInterval(function () {
+      if (ended || !spokeAt) return;
+      if ((Date.now() - spokeAt) / 1000 >= quietSeconds) {
+        clearInterval(quietTimer);
+        toGoodnight();
+      }
+    }, 1000);
   }
 
   /* ── the lamp: count the tale down, then say goodnight ─────────────── */
   function startStory() {
     show(story, 'night');
+    watchForQuiet();
 
     var started = Date.now();
     tickTimer = setInterval(function () {
@@ -293,6 +313,7 @@
       if (msg.type === 'transcript' && msg.segment) {
         var seg = msg.segment;
         if (seg.speaker === 'agent' && seg.text) {
+          spokeAt = Date.now();   // she's still going
           // Her closing line is how we know the tale was actually told —
           // not cut off by the token ceiling or the duration cap.
           if (endNeedle && bare(seg.text).indexOf(endNeedle) !== -1) {

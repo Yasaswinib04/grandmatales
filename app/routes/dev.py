@@ -65,6 +65,7 @@ async def dev_story(request: Request, story_id: str = "", secs: int = 0):
             "child_can_speak": s.CHILD_CAN_SPEAK,
             "silent_track": s.PUBLISH_SILENT_TRACK,
             "end_phrase": s.END_CALL_PHRASE,
+            "quiet_seconds": s.STORY_QUIET_SECONDS,
             "hide_nav": True,
         },
     )

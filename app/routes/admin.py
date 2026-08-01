@@ -7,7 +7,8 @@ from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from ..config import get_settings
 from ..db import admin_stats, grant_sessions, recent_users, sessions_remaining
 from ..main_deps import templates
-from ..util import get_logger
+from ..util import choose_agent_id, get_logger
+from ..vaani_client import create_session
 
 router = APIRouter()
 _security = HTTPBasic()
@@ -42,6 +43,43 @@ async def stats(request: Request, _: str = Depends(_auth), granted: str = "", mi
     return templates.TemplateResponse(
         "admin_stats.html",
         {"request": request, "users": users, "granted": granted, "missing": missing, **data},
+    )
+
+
+@router.get("/admin/audio-check", response_class=HTMLResponse)
+async def audio_check(request: Request, _: str = Depends(_auth)):
+    """Run the real audio path and narrate every step.
+
+    Costs one live session, which is the point: it exercises exactly what the
+    story screen does, so the first failing line is the actual fault rather
+    than a guess. Behind admin auth because it spends money.
+    """
+    s = get_settings()
+    agent_id = choose_agent_id("te") or choose_agent_id("en")
+    ctx = {"request": request, "user": None, "silent_track": s.PUBLISH_SILENT_TRACK}
+    if not agent_id:
+        return templates.TemplateResponse(
+            "audio_check.html", {**ctx, "lk_token": "", "lk_url": "", "captions_url": ""}
+        )
+    try:
+        created = create_session(
+            agent_id=agent_id, child_name="Ira", language="te",
+            story_id="thiefs-stick", story_title="The Thief's Walking Stick",
+            story_synopsis=None,
+        )
+    except Exception as e:  # noqa: BLE001 — the page reports whatever went wrong
+        get_logger().exception("audio-check could not create a session: %s", e)
+        return templates.TemplateResponse(
+            "audio_check.html", {**ctx, "lk_token": "", "lk_url": "", "captions_url": ""}
+        )
+    return templates.TemplateResponse(
+        "audio_check.html",
+        {
+            **ctx,
+            "lk_token": created.token,
+            "lk_url": created.connection_url,
+            "captions_url": created.live_captions_url or "",
+        },
     )
 
 

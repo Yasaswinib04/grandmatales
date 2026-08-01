@@ -17,11 +17,16 @@ class Settings(BaseSettings):
     # Grandmothers are never in a rush. 0.6–1.4 per Vaani; slightly under 1.
     VOICE_SPEED: float = 0.95
 
-    # The line she must say to finish. It has to match the agent's
-    # `end_call.end_call_phrase` — that is what makes Vaani hang up. We also
-    # watch the transcript for it: a story that ends without it did not
-    # finish, whatever the reason.
-    END_CALL_PHRASE: str = "వెళ్ళొస్తా"
+    # Optional. If the agent is set to close on a fixed phrase, naming it here
+    # ends the story the moment she says it. Left empty, the story simply ends
+    # when she stops talking — which lets each tale run its own natural length
+    # instead of being padded or cut to fit a script.
+    END_CALL_PHRASE: str = ""
+
+    # How long her silence means "the story is over". Long enough to cover a
+    # dramatic pause before the last line, short enough that nobody is billed
+    # for a room where nothing is happening.
+    STORY_QUIET_SECONDS: int = 12
 
     # A bedtime story is told, not discussed. With this off the browser never
     # opens the microphone: no permission prompt, and no chance of the room's
