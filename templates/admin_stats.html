@@ -83,6 +83,39 @@
   </div>
 
   <div class="stack gap-10">
+    <h2 class="display display-md">Payments to confirm</h2>
+    {% if payments %}
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>When</th><th>Who</th><th>UTR</th><th>Paid</th><th></th></tr></thead>
+          <tbody>
+            {% for p in payments %}
+              <tr>
+                <td class="muted">{{ p.created_at[:16]|replace("T", " ") }}</td>
+                <td>{{ p.email or "—" }}</td>
+                <td>{{ p.utr }}</td>
+                <td>₹{{ p.amount_inr }} → {{ p.stories }}</td>
+                <td>
+                  <form method="post" action="/admin/payment/{{ p.id }}" style="display:flex;gap:6px">
+                    <button class="btn btn-ink" name="action" value="approve" type="submit">Approve</button>
+                    <button class="btn btn-quiet" name="action" value="reject" type="submit">Reject</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="fineprint">
+        Approve only after you see this exact UTR and amount in the bank app.
+        Approving credits the stories, once.
+      </p>
+    {% else %}
+      <p class="lede">Nothing waiting.</p>
+    {% endif %}
+  </div>
+
+  <div class="stack gap-10">
     <h2 class="display display-md">Give someone more stories</h2>
 
     {% if granted %}

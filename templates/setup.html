@@ -11,14 +11,13 @@
   <div class="middle stack gap-20">
     <div class="stack gap-10">
       <p class="eyebrow">For the grown-up</p>
-      <h1 class="display display-lg">That was the last tale in her pocket.</h1>
+      <h1 class="display display-lg">That was her free tale.</h1>
       <p class="lede">
-        Two stories per account is all the beta allows. Join the list and
-        she'll never have to stop choosing.
+        Want her to tell another? Stories are ₹10 each, paid by UPI.
       </p>
     </div>
     <div class="stack gap-10">
-      <a class="btn btn-coral" href="/waitlist">Join the waitlist</a>
+      <a class="btn btn-coral" href="/buy">Get more stories</a>
       <p class="fineprint" style="text-align:center">
         She's still learning new tongues, and new tales.
       </p>
@@ -106,7 +105,7 @@
           {% if sessions_remaining >= UNLIMITED %}
             Test account — unlimited stories.
           {% else %}
-            {{ sessions_remaining }} of {{ free_total }} free stories left.
+            {{ sessions_remaining }} {{ 'story' if sessions_remaining == 1 else 'stories' }} left.
           {% endif %}
           She chooses the tale — never the same one twice.
         </p>

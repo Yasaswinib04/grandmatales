@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Form, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 from ..auth import current_user
 from ..catalog import choose_story
@@ -36,10 +36,7 @@ async def start_story(request: Request, language: str = Form(...), child_name: s
 
     row = get_user(user["google_sub"])
     if sessions_remaining(row) <= 0:
-        return templates.TemplateResponse(
-            "waitlist.html",
-            {"request": request, "user": user, "email": user["email"]},
-        )
+        return RedirectResponse("/buy", status_code=303)
 
     # Kill-switch: reject if adding this session would exceed today's budget
     projected = today_spend_inr() + s.est_cost_per_session_inr

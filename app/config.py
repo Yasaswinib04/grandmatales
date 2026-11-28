@@ -53,7 +53,7 @@ class Settings(BaseSettings):
     # Sessions & limits
     SESSION_SECRET: str = "dev-only-change-me"
     SESSION_TTL_SECONDS: int = 240
-    FREE_SESSIONS_PER_USER: int = 2
+    FREE_SESSIONS_PER_USER: int = 1
     MAX_DAILY_CREDIT_INR: float = 500.0
 
     # Accounts that never run out of stories — your own, for testing on a real
@@ -61,6 +61,13 @@ class Settings(BaseSettings):
     # These still count towards the daily spend cap, so a stuck test loop can
     # still only cost you MAX_DAILY_CREDIT_INR.
     UNLIMITED_EMAILS: str = ""
+
+    # UPI payments. No gateway: the buyer pays this VPA, then reports the
+    # transaction id, and the admin approves it after seeing the money land.
+    # Leave UPI_VPA empty and /buy shows "not open yet" instead of a QR.
+    UPI_VPA: str = ""
+    UPI_PAYEE_NAME: str = "Granny Tales"
+    STORY_PRICE_INR: int = 10
 
     # Admin
     ADMIN_PASSWORD: str = "change-me"
@@ -73,6 +80,10 @@ class Settings(BaseSettings):
 
     # Cost model
     COST_INR_PER_MINUTE: float = 7.5
+
+    @property
+    def payments_open(self) -> bool:
+        return bool(self.UPI_VPA.strip())
 
     @property
     def is_prod(self) -> bool:

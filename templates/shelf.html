@@ -39,12 +39,12 @@
       {% endfor %}
 
       <div class="shelf-item">
-        <a class="shelf-cover shelf-empty" href="{{ '/' if sessions_remaining > 0 else '/waitlist' }}">＋</a>
+        <a class="shelf-cover shelf-empty" href="{{ '/' if sessions_remaining > 0 else '/buy' }}">＋</a>
         <div class="shelf-title shelf-muted">
           {% if sessions_remaining > 0 %}
             One more waiting
           {% else %}
-            More tales with the full version
+            More tales, ₹10 each
           {% endif %}
         </div>
       </div>
@@ -64,7 +64,7 @@
          href="https://wa.me/?text={{ ('Nannamma told us “' ~ last_story.title ~ '” tonight. She left a note: “' ~ last_story.note ~ '” — ' ~ base_url ~ '/')|urlencode }}"
          target="_blank" rel="noopener">Share the note</a>
     {% endif %}
-    <a class="btn btn-ink btn-lg" href="{{ '/' if sessions_remaining > 0 else '/waitlist' }}">
+    <a class="btn btn-ink btn-lg" href="{{ '/' if sessions_remaining > 0 else '/buy' }}">
       {% if sessions_remaining > 0 %}One more, please{% else %}Get more stories{% endif %}
     </a>
   </div>
