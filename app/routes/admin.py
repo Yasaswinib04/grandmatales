@@ -5,7 +5,14 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
 from ..config import get_settings
-from ..db import admin_stats, grant_sessions, recent_users, sessions_remaining
+from ..db import (
+    admin_stats,
+    decide_payment,
+    grant_sessions,
+    pending_payments,
+    recent_users,
+    sessions_remaining,
+)
 from ..main_deps import templates
 from ..util import choose_agent_id, get_logger
 from ..vaani_client import create_session
@@ -42,7 +49,14 @@ async def stats(request: Request, _: str = Depends(_auth), granted: str = "", mi
     ]
     return templates.TemplateResponse(
         "admin_stats.html",
-        {"request": request, "users": users, "granted": granted, "missing": missing, **data},
+        {
+            "request": request,
+            "users": users,
+            "granted": granted,
+            "missing": missing,
+            "payments": pending_payments(),
+            **data,
+        },
     )
 
 
@@ -101,3 +115,15 @@ async def grant(
     if who:
         return RedirectResponse(f"/admin/stats?granted={who}", status_code=303)
     return RedirectResponse(f"/admin/stats?missing={email.strip()}", status_code=303)
+
+
+@router.post("/admin/payment/{payment_id}")
+async def decide(payment_id: int, _: str = Depends(_auth), action: str = Form(...)):
+    """Approve a UPI payment once you have seen the money in the bank app, or
+    reject it. Approving credits the stories; it can only happen once."""
+    approve = action == "approve"
+    who = decide_payment(payment_id, approve)
+    get_logger().info("admin payment id=%s action=%s found=%s", payment_id, action, bool(who))
+    if who and approve:
+        return RedirectResponse(f"/admin/stats?granted={who}", status_code=303)
+    return RedirectResponse("/admin/stats", status_code=303)

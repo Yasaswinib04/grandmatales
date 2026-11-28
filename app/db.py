@@ -44,6 +44,19 @@ CREATE TABLE IF NOT EXISTS feedback (
     FOREIGN KEY (session_id) REFERENCES sessions(id)
 );
 
+CREATE TABLE IF NOT EXISTS payments (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    google_sub  TEXT NOT NULL,
+    utr         TEXT NOT NULL UNIQUE,
+    stories     INTEGER NOT NULL,
+    amount_inr  INTEGER NOT NULL,
+    status      TEXT NOT NULL DEFAULT 'pending',
+    created_at  TEXT NOT NULL,
+    decided_at  TEXT,
+    FOREIGN KEY (google_sub) REFERENCES users(google_sub)
+);
+CREATE INDEX IF NOT EXISTS idx_payments_status ON payments(status);
+
 CREATE TABLE IF NOT EXISTS waitlist (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     google_sub     TEXT,
@@ -193,6 +206,67 @@ def grant_sessions(email: str, count: int) -> Optional[str]:
             (count, row["google_sub"]),
         )
         return email.strip()
+
+
+def submit_payment(google_sub: str, utr: str, stories: int, amount_inr: int) -> str:
+    """Record a payment the buyer says they made. Returns 'ok' or 'duplicate'.
+
+    The UTR is UNIQUE, so one bank transaction can only ever be claimed once —
+    that is the whole anti-fraud mechanism, short of reading the bank statement.
+    Nothing is credited here; an admin approves it after seeing the money.
+    """
+    try:
+        with get_conn() as conn:
+            conn.execute(
+                "INSERT INTO payments (google_sub, utr, stories, amount_inr, status, created_at) "
+                "VALUES (?, ?, ?, ?, 'pending', ?)",
+                (google_sub, utr, stories, amount_inr, now_iso()),
+            )
+        return "ok"
+    except sqlite3.IntegrityError:
+        return "duplicate"
+
+
+def pending_payments() -> list[sqlite3.Row]:
+    with get_conn() as conn:
+        return conn.execute(
+            "SELECT p.*, u.email FROM payments p LEFT JOIN users u ON u.google_sub = p.google_sub "
+            "WHERE p.status='pending' ORDER BY p.id"
+        ).fetchall()
+
+
+def user_pending_payments(google_sub: str) -> int:
+    """Stories this user has paid for and is waiting to have approved."""
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(stories), 0) AS n FROM payments WHERE google_sub=? AND status='pending'",
+            (google_sub,),
+        ).fetchone()
+        return int(row["n"] or 0)
+
+
+def decide_payment(payment_id: int, approve: bool) -> Optional[str]:
+    """Approve (credit the stories) or reject a pending payment. Returns the
+    buyer's email, or None if it was not pending — so approving twice, or
+    approving a rejected one, cannot credit anyone a second time."""
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT p.*, u.email FROM payments p LEFT JOIN users u ON u.google_sub = p.google_sub "
+            "WHERE p.id=? AND p.status='pending'",
+            (payment_id,),
+        ).fetchone()
+        if not row:
+            return None
+        conn.execute(
+            "UPDATE payments SET status=?, decided_at=? WHERE id=? AND status='pending'",
+            ("approved" if approve else "rejected", now_iso(), payment_id),
+        )
+        if approve:
+            conn.execute(
+                "UPDATE users SET granted_sessions = granted_sessions + ? WHERE google_sub=?",
+                (row["stories"], row["google_sub"]),
+            )
+        return row["email"]
 
 
 def set_outcome(google_sub: str, session_id: int, outcome: str) -> bool:

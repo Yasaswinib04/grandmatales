@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}More stories · Granny Tales{% endblock %}
+
+{% block content %}
+
+<div class="stack gap-20 pt-20">
+
+  {% if not open %}
+
+    <div class="stack gap-10">
+      <p class="eyebrow">For the grown-up</p>
+      <h1 class="display display-lg">She's catching her breath.</h1>
+      <p class="lede">Buying more stories isn't open just yet. Come back soon.</p>
+    </div>
+    <a class="btn btn-quiet" href="/shelf">See your shelf</a>
+
+  {% elif submitted %}
+
+    <div class="stack gap-10">
+      <p class="eyebrow">Thank you</p>
+      <h1 class="display display-lg">We've got it.</h1>
+      <p class="lede">
+        We're checking your payment now. Your {{ stories }}
+        {{ "story" if stories == 1 else "stories" }} will show up in your account
+        shortly — usually within a few hours.
+      </p>
+    </div>
+    <div class="stack gap-10">
+      <a class="btn btn-ink btn-lg" href="/">Back to Nannamma</a>
+      <a class="btn btn-quiet" href="/shelf">See your shelf</a>
+    </div>
+
+  {% else %}
+
+    <div class="stack gap-10">
+      <p class="eyebrow">For the grown-up</p>
+      <h1 class="display display-lg">
+        {% if sessions_remaining > 0 %}Get more stories{% else %}That was her free tale.{% endif %}
+      </h1>
+      <p class="lede">₹{{ price }} a story, paid by UPI.</p>
+      {% if pending %}
+        <p class="fineprint">
+          You have {{ pending }} {{ "story" if pending == 1 else "stories" }} waiting
+          for us to confirm your payment.
+        </p>
+      {% endif %}
+    </div>
+
+    <div class="pills">
+      {% for n in packs %}
+        <a class="pill" href="/buy?stories={{ n }}"
+           style="{% if n == stories %}border-color:var(--coral){% endif %}">
+          {{ n }} {{ "story" if n == 1 else "stories" }} · ₹{{ n * price }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <div class="stack gap-10">
+      <a class="btn btn-coral btn-lg" href="{{ upi_link }}">Pay ₹{{ amount }} with a UPI app</a>
+      <p class="fineprint" style="text-align:center">On a computer? Scan this with your phone.</p>
+      <div class="upi-qr" style="width:200px;margin:0 auto;background:#fff;padding:8px;border-radius:12px"><style>.upi-qr svg{display:block;width:100%;height:auto}</style>{{ qr|safe }}</div>
+      <p class="fineprint" style="text-align:center">Or pay to <strong>{{ vpa }}</strong></p>
+    </div>
+
+    <form method="post" action="/buy" class="stack gap-10">
+      <input type="hidden" name="stories" value="{{ stories }}">
+      <label class="field">
+        <span class="field-label">After paying, enter the 12-digit transaction ID from your receipt</span>
+        <input class="input" type="text" name="utr" required inputmode="numeric"
+               pattern="[0-9 ]{12,20}" maxlength="20" autocomplete="off" placeholder="e.g. 412345678901">
+      </label>
+      {% if error %}<p class="fineprint" style="color:var(--coral)">{{ error }}</p>{% endif %}
+      <button class="btn btn-ink" type="submit">I've paid</button>
+      <p class="fineprint" style="text-align:center">
+        We confirm each payment by hand, so credits can take a few hours.
+      </p>
+    </form>
+
+  {% endif %}
+
+</div>
+
+{% endblock %}

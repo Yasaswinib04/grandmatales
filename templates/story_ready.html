@@ -167,7 +167,7 @@
           {% elif sessions_remaining > 0 %}
             {{ sessions_remaining }} {{ "story" if sessions_remaining == 1 else "stories" }} left in your account
           {% else %}
-            That was your last free story
+            That was your free story
           {% endif %}
         </span>
       </div>
@@ -177,7 +177,7 @@
       {% if sessions_remaining > 0 %}
         <a class="btn btn-cream btn-white btn-lg" href="/">One more, please</a>
       {% else %}
-        <a class="btn btn-cream btn-white btn-lg" href="/waitlist">Join her waitlist</a>
+        <a class="btn btn-cream btn-white btn-lg" href="/buy">Get more stories</a>
       {% endif %}
       <a class="btn btn-quiet" href="/shelf">See your shelf</a>
     </div>
@@ -204,22 +204,7 @@
                   placeholder="Optional — she won't read it, but I will."></textarea>
       </label>
 
-      <fieldset class="field">
-        <span class="field-label">Would you pay ₹49 for a pack of new stories?</span>
-        <div class="pills">
-          <label class="pill"><input type="radio" name="would_pay_49" value="yes">Yes</label>
-          <label class="pill"><input type="radio" name="would_pay_49" value="maybe">Maybe</label>
-          <label class="pill"><input type="radio" name="would_pay_49" value="no">No</label>
-        </div>
-      </fieldset>
 
-      <fieldset class="field">
-        <span class="field-label">Would you want your own grandparent's voice telling these?</span>
-        <div class="pills pills-col">
-          <label class="pill"><input type="radio" name="wants_own_voice" value="yes">Yes, tell me more</label>
-          <label class="pill"><input type="radio" name="wants_own_voice" value="no">No</label>
-        </div>
-      </fieldset>
 
       <label class="field">
         <span class="field-label">A number, if you'd like us to follow up</span>

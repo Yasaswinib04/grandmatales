@@ -7,7 +7,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from .config import get_settings
 from .db import init_db
 from .routes import admin as admin_routes
-from .routes import auth_routes, feedback, pages, stories
+from .routes import auth_routes, feedback, pages, pay, stories
 from .util import get_logger
 
 log = get_logger()
@@ -35,6 +35,7 @@ def create_app() -> FastAPI:
     app.include_router(auth_routes.router)
     app.include_router(stories.router)
     app.include_router(feedback.router)
+    app.include_router(pay.router)
     app.include_router(admin_routes.router)
 
     if not s.is_prod:

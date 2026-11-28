@@ -6,7 +6,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 
 from ..auth import current_user
 from ..config import get_settings
-from ..db import get_user, insert_feedback, insert_waitlist, waitlist_position
+from ..db import get_user, insert_feedback, insert_waitlist, sessions_remaining, waitlist_position
 from ..main_deps import templates
 from ..util import get_logger
 
@@ -55,7 +55,7 @@ async def submit_feedback(
 
     s = get_settings()
     row = get_user(user["google_sub"])
-    remaining = max(0, s.FREE_SESSIONS_PER_USER - (row["sessions_used"] if row else 0))
+    remaining = sessions_remaining(row)
     return templates.TemplateResponse(
         "thanks.html",
         {"request": request, "user": user, "sessions_remaining": remaining, "free_total": s.FREE_SESSIONS_PER_USER},
